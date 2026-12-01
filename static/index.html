@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111714"><title>CogniSense AI — Human Performance Observatory</title><meta name="description" content="Explore multimodal physiological signals and subject-independent model results from the MAUS cognitive-workload study."><link rel="icon" type="image/svg+xml" href="/static/cognisense-mark.svg"><script src="/static/app.js" defer></script><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111714"><title>CogniSense AI — Human Performance Observatory</title><meta name="description" content="Explore multimodal physiological signals and subject-independent model results from the MAUS cognitive-workload study."><link rel="icon" type="image/svg+xml" href="/static/cognisense-mark.svg"><link rel="stylesheet" href="/static/studio.css"><script src="/static/signal-studio.js" defer></script><script src="/static/app.js" defer></script><style>
 :root{--ink:#e9e8df;--muted:#9a9e92;--dim:#73796f;--bg:#111714;--panel:#1a211d;--panel2:#202923;--line:#303b33;--lime:#c7e37a;--blue:#9ab9c5;--rust:#d28b69;--cream:#e7e0cd;--shadow:0 22px 70px #0006;--radius:18px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}button,select{font:inherit}.grain{position:fixed;inset:0;pointer-events:none;opacity:.045;z-index:9;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}.shell{max-width:1680px;margin:auto;min-height:100vh}.rail{position:fixed;z-index:20;inset:0 auto 0 max(0px,calc((100vw - 1680px)/2));width:236px;background:#151c18;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column}.brand{display:flex;gap:12px;align-items:center;padding:0 10px 40px}.mark{width:34px;height:34px;border:1px solid #879a5d;border-radius:50%;position:relative}.mark:before,.mark:after{content:"";position:absolute;inset:6px;border:1px solid var(--lime);border-radius:50%;transform:rotateX(68deg) rotateZ(35deg)}.mark:after{transform:rotateX(68deg) rotateZ(-35deg)}.brand strong{font-size:15px;letter-spacing:.04em}.brand small{display:block;color:var(--dim);font-size:9px;letter-spacing:.18em;margin-top:4px}.navlabel{font-size:9px;color:var(--dim);letter-spacing:.2em;padding:0 12px 12px}.nav{display:grid;gap:5px}.nav button{border:0;text-align:left;background:transparent;color:#aeb4a8;padding:12px;border-radius:10px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.2s}.nav button i{font-style:normal;color:#7f9273;font-size:16px;width:20px}.nav button:hover,.nav button.active{background:#273128;color:var(--cream)}.nav button.active{box-shadow:inset 2px 0 var(--lime)}.railfoot{margin-top:auto;border-top:1px solid var(--line);padding:18px 10px 0;color:var(--dim);font-size:10px;line-height:1.7}.main{margin-left:236px;padding:30px clamp(20px,4vw,64px) 70px}.top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:30px}.status{display:flex;align-items:center;gap:8px}.dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px #c7e37a77}.page{display:none;animation:arrive .35s ease}.page.active{display:block}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.hero{position:relative;min-height:400px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;overflow:hidden;border:1px solid #3b493c;border-radius:24px;background:linear-gradient(120deg,#202923 0%,#1a211d 55%,#29342a 100%);box-shadow:var(--shadow);padding:clamp(28px,5vw,66px);isolation:isolate}.hero:before{content:"";position:absolute;width:600px;height:600px;border:1px solid #a7bd7140;border-radius:50%;right:-80px;top:-100px;box-shadow:0 0 0 35px #a7bd7108,0 0 0 90px #a7bd7105;z-index:-1}.kicker{font-size:10px;letter-spacing:.24em;color:var(--lime);text-transform:uppercase}.hero h1{font-family:Georgia,serif;font-size:clamp(44px,6vw,82px);line-height:.98;font-weight:400;letter-spacing:-.055em;margin:20px 0}.hero p{max-width:550px;color:#b3b9ac;line-height:1.8;font-size:14px}.hero .meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;color:#c6cbbd;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.meta span{border-left:1px solid #64705e;padding-left:12px}.orbscene{height:300px;position:relative;perspective:900px;display:grid;place-items:center}.orb3d{width:220px;height:220px;position:relative;transform-style:preserve-3d;animation:orbit 24s linear infinite}.orbcore{position:absolute;inset:35px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#e4edc1 0%,#a3b86b 9%,#53664c 34%,#28352d 68%,#17211c 100%);box-shadow:inset -22px -25px 35px #080d0a,0 0 65px #c7e37a20}.ring{position:absolute;inset:-18px;border:1px solid #b8d77b99;border-radius:50%;transform:rotateX(72deg) rotateZ(18deg)}.ring.r2{inset:-42px;transform:rotateX(72deg) rotateZ(-48deg);border-color:#9ab9c577}.ring.r3{inset:-62px;transform:rotateY(72deg) rotateZ(24deg);border-color:#d28b6966}.orbitdot{position:absolute;width:9px;height:9px;background:var(--lime);border-radius:50%;top:16px;left:45%;box-shadow:0 0 22px var(--lime)}@keyframes orbit{to{transform:rotateY(360deg) rotateX(12deg)}}.section{margin:42px 0 14px;display:flex;align-items:end;justify-content:space-between;gap:16px}.section h2{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0;letter-spacing:-.04em}.section small{font-size:9px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}.metric small{color:var(--muted);font-size:9px;letter-spacing:.16em;text-transform:uppercase}.metric strong{display:block;font-family:Georgia,serif;font-size:38px;font-weight:400;margin:12px 0 4px}.metric span{font-size:10px;color:var(--dim)}.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.panel h3{font-size:13px;font-weight:550;margin:0 0 6px}.sub{font-size:10px;color:var(--muted);line-height:1.6}.chart{min-height:280px;width:100%}.modalities{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.mod{background:#1a211d;border:1px solid var(--line);border-radius:14px;padding:17px;min-height:126px}.mod b{font-size:12px;display:block;margin:12px 0 5px}.mod small{color:var(--muted);font-size:10px}.mod em{font-style:normal;color:var(--lime);font-size:9px;letter-spacing:.12em}.toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:20px 0}.field{display:grid;gap:7px}.field label{font-size:9px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}.field select{background:#1a211d;color:var(--ink);border:1px solid #465244;border-radius:9px;padding:11px 34px 11px 12px;min-width:145px}.field input{accent-color:var(--lime)}.signalgrid{display:grid;grid-template-columns:1fr 300px;gap:14px}.signalchart{min-height:360px}.signalchips{display:grid;gap:10px}.chip{padding:15px;border:1px solid var(--line);border-radius:12px;background:#202923}.chip small{font-size:9px;color:var(--muted);letter-spacing:.13em}.chip b{display:block;font-size:20px;font-family:Georgia,serif;font-weight:400;margin-top:8px}.modtabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.modtabs button,.action{border:1px solid #465244;background:transparent;color:#c5cabb;border-radius:100px;padding:9px 14px;font-size:10px;cursor:pointer}.modtabs button.active,.action.primary{background:var(--lime);color:#182018;border-color:var(--lime)}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}td{color:#d0d3c8}.tag{display:inline-block;border:1px solid #56644c;border-radius:30px;padding:4px 8px;color:var(--lime);font-size:9px}.note{border-left:2px solid var(--lime);padding:12px 16px;color:#b7bead;background:#1a211d;font-size:11px;line-height:1.7;margin-top:15px}.footer{border-top:1px solid var(--line);margin-top:50px;padding-top:18px;color:var(--dim);font-size:10px;display:flex;justify-content:space-between;gap:10px}.mobilebar{display:none}.loading{color:var(--muted);padding:30px}.hide{display:none!important}
 @media(max-width:1100px){.rail{width:200px}.main{margin-left:200px;padding:24px}.hero{min-height:340px}.modalities{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.rail{position:sticky;top:0;inset:auto;width:100%;height:auto;padding:10px 12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:2px 8px 10px}.brand small{display:none}.navlabel,.railfoot{display:none}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}.nav button{white-space:nowrap;padding:9px 11px;font-size:10px}.nav button i{display:none}.main{margin:0;padding:16px 14px 80px}.top{margin-bottom:18px}.hero{grid-template-columns:1fr;min-height:0;padding:28px 24px}.hero h1{font-size:54px}.orbscene{height:190px;transform:scale(.75);margin-top:4px}.metrics{grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:14px}.metric strong{font-size:31px}.cols,.signalgrid{grid-template-columns:1fr}.modalities{grid-template-columns:repeat(2,1fr)}.section{margin-top:30px}.section h2{font-size:24px}.chart{min-height:250px}.signalchart{min-height:290px}.footer{flex-direction:column}.toolbar{gap:9px}.field select{min-width:130px}}@media(max-width:390px){.hero h1{font-size:46px}.modalities{grid-template-columns:1fr 1fr}.metric strong{font-size:27px}.metric{padding:12px}.nav button{padding:8px 9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
@@ -134,10 +134,6 @@ img,svg,canvas{max-width:100%}
 :is(button,select,a,[tabindex="0"]):focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .chart-message{display:grid;min-height:140px;place-items:center;padding:18px;text-align:center}
 .chart-cohort{height:510px}
-.signal-example{display:block;width:100%;height:auto;margin:14px 0 0;border-radius:10px}
-#signalExample img{display:block;width:100%;height:auto}
-.footer a,#signalExample a{color:var(--muted);text-underline-offset:3px}
-.footer a:hover,#signalExample a:hover{color:var(--ink)}
 #workspaceError{margin:0 0 20px}
 #workspaceError button{margin-left:8px}
 .tablewrap:focus-visible{outline-offset:-2px}
@@ -160,7 +156,11 @@ img,svg,canvas{max-width:100%}
 <path d="M15.5 32h9l4.1-6.5 6.1 13 4.2-7.2h9.5" fill="none" stroke="#e8eadc" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="47.5" cy="18.5" r="2.7" fill="#c7e37a"/><circle cx="47.5" cy="18.5" r="5.2" fill="none" stroke="#c7e37a" stroke-width=".7" opacity=".5"/>
 </svg></div><div><strong>COGNISENSE</strong><small>HUMAN PERFORMANCE OBSERVATORY</small></div></div><div class="navlabel">RESEARCH WORKSPACE</div><nav class="nav" aria-label="Research workspace"><button type="button" class="active" data-page="overview" aria-current="page"><i aria-hidden="true">◌</i>Overview</button><button type="button" data-page="signals"><i aria-hidden="true">∿</i>Signal studio</button><button type="button" data-page="cohort"><i aria-hidden="true">◫</i>Cohort map</button><button type="button" data-page="models"><i aria-hidden="true">⌁</i>Model evidence</button><button type="button" data-page="research"><i aria-hidden="true">◈</i>Research</button></nav><div class="railfoot">MAUS DATASET · 22 PARTICIPANTS<br>Research prototype · Not a medical device</div></aside><main class="main"><div class="top"><span>COGNISENSE / <b id="crumb">OVERVIEW</b></span><span class="status"><i class="dot" aria-hidden="true"></i><span id="sessionLabel">RESEARCH WORKSPACE</span></span></div><div id="workspaceError" class="note" hidden><span role="alert"></span><button type="button" class="action" id="retry">Retry</button></div><noscript><p class="note">Enable JavaScript to explore the charts and saved trial data.</p></noscript>
-<section class="page active" id="p-overview" aria-label="Overview" tabindex="-1"><div class="hero"><div><div class="kicker">MULTIMODAL PHYSIOLOGY · MAUS COHORT</div><h1>Read the<br>rhythm of work.</h1><p>A research environment for studying task demand through multiple wearable and physiological streams. Compare sensors, inspect signal quality, and follow the evidence from raw recording to model evaluation.</p><div class="meta"><span>22 Participants</span><span>132 Trials</span><span>4 Sensor Modalities</span></div></div><div class="orbscene" role="img" aria-label="A detailed 3D neural brain representing mental workload, surrounded by three independently orbiting paths.">
+<section class="page active" id="p-overview" aria-label="Overview" tabindex="-1"><div class="hero"><div><div class="kicker">MULTIMODAL PHYSIOLOGY · MAUS COHORT</div><h1>Read the<br>rhythm of work.</h1><p>A research environment for studying task demand through multiple wearable and physiological streams. Compare sensors, inspect signal quality, and follow the evidence from raw recording to model evaluation.</p><div class="meta"><span>22 Participants</span><span>132 Trials</span><span>4 Sensor Modalities</span></div>
+<div class="hero-actions">
+  <a class="action primary" href="#signals">Open Signal Studio <span aria-hidden="true">→</span></a>
+  <a class="action" href="#models">View Model Evidence</a>
+</div></div><div class="orbscene" role="img" aria-label="A detailed 3D neural brain representing mental workload, surrounded by three independently orbiting paths.">
 <div class="orbital-system">
   <div class="orbit orbit-a"><span class="electron electron-a"></span></div>
   <div class="orbit orbit-b"><span class="electron electron-b"></span></div>
@@ -170,15 +170,69 @@ img,svg,canvas{max-width:100%}
 <section class="page" id="p-signals" aria-labelledby="signalsHeading" tabindex="-1" hidden>
   <div class="section" style="margin-top:0">
     <h2 id="signalsHeading">Signal studio</h2>
-    <small id="signalMode">MAUS WAVEFORMS</small>
+    <small id="signalMode"></small>
   </div>
-  <div id="signalExample" class="panel" hidden>
-    <h3>Fingertip PPG · Recorded example</h3>
-    <p class="sub">A saved 12-second waveform figure from a 3-back trial in MAUS. The waveform uses the dataset’s native amplitude units.</p>
-    <a href="/research_figures/sample_fingertip_ppg.png" class="signal-example">
-      <img src="/research_figures/sample_fingertip_ppg.png" width="2176" height="898" loading="lazy" decoding="async" alt="Fingertip PPG waveform with regularly repeating pulse peaks over 12 seconds, shown in dataset-native amplitude units.">
-    </a>
-    <p class="sub" id="rawDatasetNotice">Interactive waveform inspection requires an authorized copy of MAUS in the local app.</p>
+  <div id="signalHosted" hidden>
+    <p class="sub studio-lead">Explore four sensor channels and inspect saved measurements from individual MAUS trials.</p>
+    <div class="studio-channels" role="group" aria-label="Sensor modality">
+      <button type="button" data-studio-channel="ecg" aria-pressed="true"><span class="channel-mark" aria-hidden="true">∿</span><span>ECG<small>Cardiac · 256 Hz</small></span></button>
+      <button type="button" data-studio-channel="fppg" aria-pressed="false"><span class="channel-mark" aria-hidden="true">∿</span><span>Fingertip PPG<small>Optical · 256 Hz</small></span></button>
+      <button type="button" data-studio-channel="wppg" aria-pressed="false"><span class="channel-mark" aria-hidden="true">∿</span><span>Wrist PPG<small>Optical · 100 Hz</small></span></button>
+      <button type="button" data-studio-channel="gsr" aria-pressed="false"><span class="channel-mark" aria-hidden="true">∿</span><span>GSR / EDA<small>Skin response · 256 Hz</small></span></button>
+    </div>
+    <div class="studio-workspace">
+      <section class="panel studio-waveform" id="studioWaveform" aria-labelledby="studioWaveTitle">
+        <div class="studio-card-head">
+          <div>
+            <h3 id="studioWaveTitle">ECG waveform</h3>
+            <p class="sub" id="studioWaveCaption">Spot the QRS complexes marking each heartbeat.</p>
+          </div>
+          <span class="studio-tag">Simulated example</span>
+        </div>
+        <div class="studio-scope">
+          <div class="scope-caption"><span>Normalized amplitude</span><span id="studioScopeLabel">ECG</span></div>
+          <canvas id="studioCanvas" role="img" aria-label="Simulated 12-second ECG waveform"></canvas>
+        </div>
+        <div class="studio-player">
+          <button type="button" class="action primary" id="studioPlay">Play</button>
+          <button type="button" class="action" id="studioReset">Reset</button>
+          <label for="studioTime" class="studio-sr">Playback position in seconds</label>
+          <input id="studioTime" type="range" min="0" max="12" step="0.01" value="0">
+          <output id="studioClock" for="studioTime">0.0 / 12.0 s</output>
+        </div>
+        <p class="sub studio-hint">Scrub the timeline to inspect the generated waveform. See the recorded PPG figure below.</p>
+      </section>
+      <section class="panel studio-evidence" aria-labelledby="studioEvidenceTitle">
+        <div class="studio-card-head">
+          <div>
+            <h3 id="studioEvidenceTitle">MAUS trial evidence</h3>
+            <p class="sub">Saved measurements from a 300-second trial.</p>
+          </div>
+          <span class="studio-tag" id="studioTask">0-back</span>
+        </div>
+        <div class="studio-form">
+          <div class="field"><label for="studioParticipant">Participant</label><select id="studioParticipant"></select></div>
+          <div class="field"><label for="studioTrial">Trial</label><select id="studioTrial"></select></div>
+        </div>
+        <div class="studio-metrics" id="studioMetrics"></div>
+        <div class="studio-context">
+          <div><span>Adjusted NASA-TLX</span><strong id="studioNasa">—</strong></div>
+          <div><span>Acquisition device</span><strong id="studioSource">—</strong></div>
+        </div>
+        <div class="studio-trial-result">
+          <p class="sub">Participant-held-out estimate</p>
+          <div><span>Task-demand label</span><strong id="studioActual">—</strong></div>
+          <div><span>Fusion estimate</span><strong id="studioPrediction">—</strong></div>
+          <a href="#models">Compare model results <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </div>
+    <details class="panel studio-reference" id="studioReference">
+      <summary><span><strong>Recorded MAUS example</strong><small>Fingertip PPG from a 3-back trial</small></span></summary>
+      <a href="/research_figures/sample_fingertip_ppg.png">
+        <img src="/research_figures/sample_fingertip_ppg.png" width="2176" height="898" loading="lazy" decoding="async" alt="Recorded 12-second fingertip PPG trace from a MAUS 3-back trial.">
+      </a>
+    </details>
   </div>
   <div id="signalLive" hidden>
     <p class="sub">Choose a participant, trial and segment to inspect a 20-second recording from one of the four sensor channels.</p>
@@ -230,9 +284,29 @@ img,svg,canvas{max-width:100%}
       </div>
     </div>
   </div>
-  <p class="note">Waveforms are descriptive. The model evidence comes from participant-held-out cross-validation.</p>
 </section>
 <section class="page" id="p-cohort" aria-labelledby="cohortHeading" tabindex="-1" hidden><div class="section" style="margin-top:0"><h2 id="cohortHeading">Cohort map</h2><small>FEATURE SPACE</small></div><p class="sub">Explore the multimodal trial representation. Principal components are a visualization layer, not the classifier itself.</p><div class="toolbar"><div class="field"><label for="taskfilter">Task condition</label><select id="taskfilter" disabled><option value="all">All conditions</option><option value="0">0-back</option><option value="2">2-back</option><option value="3">3-back</option></select></div><div class="field"><label for="subfilter">Participant</label><select id="subfilter" disabled><option value="all">All participants</option></select></div></div><div class="panel"><h3>Multimodal feature projection</h3><p class="sub" id="projectionMode">Loading the cohort projection…</p><div class="chart chart-cohort" id="pcaChart" aria-label="Multimodal feature projection"></div></div><div class="section"><h2>Trial register</h2><small id="cohortCount" role="status">FILTERED OBSERVATIONS</small></div><div class="panel tablewrap" role="region" aria-label="Trial register" tabindex="0"><table><thead><tr><th>Subject</th><th>Trial</th><th>Task</th><th>NASA-TLX</th><th>Fusion estimate</th><th>Elevated score</th></tr></thead><tbody id="trialRows"></tbody></table></div></section>
-<section class="page" id="p-models" aria-labelledby="modelsHeading" tabindex="-1" hidden><div class="section" style="margin-top:0"><h2 id="modelsHeading">Model evidence</h2><small>LEAVE-ONE-SUBJECT-OUT</small></div><p class="sub">Modality-level binary classification results. Low = 0-back; Elevated = 2-back + 3-back. All metrics are internal MAUS cohort estimates.</p><div class="panel"><h3>Sensor-by-sensor comparison</h3><div class="sub">Balanced accuracy and ROC-AUC from the 22-fold participant-held-out evaluation.</div><div class="chart" id="compareChart" aria-label="Balanced accuracy and ROC-AUC comparison"></div></div><div class="section"><h2>Validation table</h2><small>132 OUT-OF-FOLD PREDICTIONS</small></div><div class="panel tablewrap" role="region" aria-label="Model validation table" tabindex="0"><table><thead><tr><th>Input</th><th>Features</th><th>Accuracy</th><th>Balanced accuracy</th><th>Macro F1</th><th>ROC-AUC</th></tr></thead><tbody id="modelRows"></tbody></table></div><div class="note">Multimodal fusion is not automatically superior to every individual modality. Interpret all metrics together, especially balanced accuracy and class-wise errors. The cohort is small; independent external validation remains necessary.</div></section>
+<section class="page" id="p-models" aria-labelledby="modelsHeading" tabindex="-1" hidden><div class="section" style="margin-top:0"><h2 id="modelsHeading">Model evidence</h2><small>LEAVE-ONE-SUBJECT-OUT</small></div><p class="sub">Modality-level binary classification results. Low = 0-back; Elevated = 2-back + 3-back. All metrics are internal MAUS cohort estimates.</p><div class="panel"><h3>Sensor-by-sensor comparison</h3><div class="sub">Balanced accuracy and ROC-AUC from the 22-fold participant-held-out evaluation.</div><div class="chart" id="compareChart" aria-label="Balanced accuracy and ROC-AUC comparison"></div></div><div class="model-inspection">
+  <section class="panel matrix-panel" aria-labelledby="matrixHeading">
+    <div class="studio-card-head">
+      <div><h3 id="matrixHeading">Confusion matrix</h3><p class="sub">Actual task-demand group by predicted group.</p></div>
+      <div class="field"><label for="matrixModel">Model input</label><select id="matrixModel"></select></div>
+    </div>
+    <table class="matrix-table">
+      <thead><tr><th scope="col">Actual</th><th scope="col">Predicted low</th><th scope="col">Predicted elevated</th></tr></thead>
+      <tbody id="matrixRows"></tbody>
+    </table>
+    <p class="sub" id="matrixSummary" role="status"></p>
+  </section>
+  <section class="panel reference-panel" aria-labelledby="baselineHeading">
+    <span class="kicker">Separate reference run</span>
+    <h3 id="baselineHeading">Fingertip PPG baseline</h3>
+    <p class="sub">Evaluated with 22 participant-held-out folds and a threshold selected within the training data.</p>
+    <dl class="baseline-metrics">
+      <div><dt>Balanced accuracy</dt><dd id="baselineBa">—</dd></div>
+      <div><dt>ROC-AUC</dt><dd id="baselineAuc">—</dd></div>
+    </dl>
+  </section>
+</div><div class="section"><h2>Validation table</h2><small>132 OUT-OF-FOLD PREDICTIONS</small></div><div class="panel tablewrap" role="region" aria-label="Model validation table" tabindex="0"><table><thead><tr><th>Input</th><th>Features</th><th>Accuracy</th><th>Balanced accuracy</th><th>Macro F1</th><th>ROC-AUC</th></tr></thead><tbody id="modelRows"></tbody></table></div><div class="note">Multimodal fusion is not automatically superior to every individual modality. Interpret all metrics together, especially balanced accuracy and class-wise errors. The cohort is small; independent external validation remains necessary.</div></section>
 <section class="page" id="p-research" aria-labelledby="researchHeading" tabindex="-1" hidden><div class="section" style="margin-top:0"><h2 id="researchHeading">Research evidence</h2><small>DATASET & IMPLEMENTATION</small></div><p class="sub">A concise record of the current implementation and its evidence base.</p><div class="metrics"><div class="metric"><small>Participants</small><strong>22</strong><span>MAUS cohort</span></div><div class="metric"><small>Trials</small><strong>132</strong><span>300 seconds each</span></div><div class="metric"><small>Sensor streams</small><strong>04</strong><span>ECG, two PPG, GSR</span></div><div class="metric"><small>Validation folds</small><strong>22</strong><span>Leave one subject out</span></div></div><div class="section"><h2>Completed work</h2><small>IMPLEMENTED IN THIS BUILD</small></div><div class="cols"><div class="panel"><h3>Data and signal processing</h3><p class="sub">Integrated the MAUS archive; extracted ECG, fingertip PPG, wrist PPG and GSR/EDA streams; incorporated derived inter-beat interval series; computed signal-quality and physiological feature summaries; aligned task, NASA-TLX, PSQI and response-log context.</p></div><div class="panel"><h3>Comparative evaluation</h3><p class="sub">Built separate modality feature sets and a combined fusion feature set; evaluated binary task-demand classification with 22-fold Leave-One-Subject-Out validation; generated out-of-fold predictions, feature importance and a three-dimensional PCA cohort map.</p></div></div><div class="note">This is a research software demonstrator, not a medical device. The N-back task label is a task-demand proxy. External cohort and hardware validation, real-time sensor acquisition and prospective intervention testing have not yet been completed.</div></section>
 <div class="footer"><span>COGNISENSE · MULTIMODAL PHYSIOLOGY RESEARCH</span><a href="https://doi.org/10.21227/q4td-yd35">MAUS DATASET · DOI 10.21227/q4td-yd35</a></div></main></div></body></html>

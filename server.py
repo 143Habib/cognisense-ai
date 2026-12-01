@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json, mimetypes, socket, threading, webbrowser
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
@@ -98,6 +99,40 @@ SUMMARY = _summary()
 SUMMARY["raw_dataset_available"] = (DATA / "MAUS.zip").is_file()
 
 
+@lru_cache(maxsize=1)
+def signal_studio_evidence():
+    fields = json.loads((DATA / "signal_studio_metrics.json").read_text(encoding="utf-8"))
+    feature_columns = [metric["column"] for metrics in fields.values() for metric in metrics]
+    quality_columns = [f"{name}_{kind}" for name in fields for kind in ("samples", "coverage_pct")]
+    features = FEATURES[["subject", "trial", "task_condition", "nasa_tlx", "group", *feature_columns]]
+    quality = QUALITY[["subject", "trial", *quality_columns]]
+    predictions = OOF[["subject", "trial", "predicted_group"]]
+    rows = features.merge(quality, on=["subject", "trial"], how="left", validate="one_to_one")
+    rows = rows.merge(predictions, on=["subject", "trial"], how="left", validate="one_to_one")
+
+    sensors = {
+        name: {**MODALITIES[name], "metrics": [
+            {key: value for key, value in metric.items() if key != "column"} for metric in metrics
+        ]}
+        for name, metrics in fields.items()
+    }
+    trials = {}
+    for row in clean_records(rows):
+        channels = {
+            name: {
+                "samples": row[f"{name}_samples"],
+                "coverage": row[f"{name}_coverage_pct"],
+                "metrics": [row[metric["column"]] for metric in metrics],
+            }
+            for name, metrics in fields.items()
+        }
+        trials[f"{row['subject']}/{row['trial']}"] = {
+            "task": row["task_condition"], "nasa": row["nasa_tlx"], "channels": channels,
+            "group": row["group"], "prediction": row["predicted_group"],
+        }
+    return {"sensors": sensors, "trials": trials}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "CogniSenseResearch/2.0"
 
@@ -148,6 +183,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(clean_records(OOF))
             elif path == "/api/pca":
                 self._json(clean_records(PCA))
+            elif path == "/api/signal-evidence.json":
+                self._json(signal_studio_evidence())
             elif path == "/api/importance":
                 self._json(clean_records(IMPORTANCE.head(24)))
             elif path == "/api/signal":

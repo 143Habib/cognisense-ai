@@ -29,9 +29,9 @@ CogniSense AI is a local-first research application for exploring physiological 
 ## What you can explore
 
 - **Overview** — dataset scope, sensor coverage, cohort summary, and NASA-TLX context.
-- **Signal Studio** — view a saved fingertip PPG figure, or inspect recorded 20-second waveform windows in the local app with an authorized MAUS archive.
+- **Signal Studio** — play and scrub clearly labelled simulations for all four sensor channels, inspect saved trial-level MAUS measurements, and view a recorded fingertip PPG figure. An authorized MAUS archive enables recorded 20-second waveform windows in the local app.
 - **Cohort Map** — explore a three-dimensional PCA projection of the multimodal trial feature space and filter by task or participant.
-- **Model Evidence** — compare modality-level and all-sensor-fusion results using accuracy, balanced accuracy, macro-F1, and ROC-AUC.
+- **Model Evidence** — compare modality-level and all-sensor-fusion results, switch between their confusion matrices, and inspect the separately evaluated fingertip-PPG reference baseline.
 - **Research** — review the processing and evaluation workflow, evidence, and limitations.
 
 The interface uses a restrained forest-green/graphite visual system. The overview features a translucent 3D brain illustration with independently rotating orbital paths; the brain remains stationary.
@@ -83,7 +83,7 @@ These are internal estimates from a small, single-dataset cohort. Fusion is not 
 2. Keep the Root Directory at the repository root and select **Other** as the Framework Preset. The checked-in `vercel.json` sets the install command (`npm ci`), build command (`npm run build`), and output directory (`dist`).
 3. Select **Deploy**. The hosted dashboard requires no environment variables or Python server.
 
-The demo serves Overview, Cohort Map, Model Evidence, Research, and a saved fingertip PPG figure in Signal Studio. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
+The demo serves Overview, Signal Studio, Cohort Map, Model Evidence, and Research. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
 
 To check the same build locally, run `npm ci` and `npm run build`, then serve `dist` with a static web server.
 
@@ -120,7 +120,7 @@ data/MAUS.zip
 
 - The saved feature tables, predictions, metrics, and research evidence required by the main dashboard are included.
 - Raw MAUS recording archives and the curated subset are not committed to this public repository.
-- **Without `data/MAUS.zip`:** Overview, Cohort Map, Model Evidence, and Research remain available. Signal Studio displays the saved fingertip PPG figure.
+- **Without `data/MAUS.zip`:** Signal Studio provides simulated playback, saved trial metrics and the recorded fingertip PPG figure. The other workspace views use saved research evidence.
 - **With an authorized `data/MAUS.zip`:** all four raw sensor channels can be inspected in Signal Studio.
 - If you use the optional legacy fingertip-PPG utility in `src/cognisense_core.py`, obtain the curated subset separately and place it at `data/maus_research_subset.zip` under its original terms.
 - Both `data/MAUS.zip` and `data/maus_research_subset.zip` are listed in `.gitignore` so raw recordings are not accidentally redistributed.

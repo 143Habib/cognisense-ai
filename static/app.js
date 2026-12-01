@@ -144,8 +144,43 @@ function drawOverview(summary, stillActive) {
   }, stillActive);
 }
 
+function drawModelInspection(models, reference) {
+  const select = byId('matrixModel');
+  if (!select.options.length) {
+    select.replaceChildren(...models.map(({ label }, index) => new Option(label, index)));
+    const fusion = models.findIndex(({ label }) => label === 'All-sensor fusion');
+    if (fusion >= 0) select.selectedIndex = fusion;
+  }
+
+  function renderMatrix() {
+    const { confusion_matrix: matrix } = models[select.selectedIndex].binary;
+    const labels = ['Low', 'Elevated'];
+    byId('matrixRows').replaceChildren(...matrix.map((counts, actual) => {
+      const row = document.createElement('tr');
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = labels[actual];
+      row.append(label);
+      counts.forEach((count, predicted) => {
+        const cell = row.insertCell();
+        cell.textContent = count;
+        cell.dataset.match = String(actual === predicted);
+      });
+      return row;
+    }));
+    const total = matrix.flat().reduce((sum, count) => sum + count, 0);
+    byId('matrixSummary').textContent = `${matrix[0][0] + matrix[1][1]} of ${total} trials correctly classified.`;
+  }
+
+  select.onchange = renderMatrix;
+  renderMatrix();
+  byId('baselineBa').textContent = percent(reference.balanced_accuracy);
+  byId('baselineAuc').textContent = format(reference.roc_auc, 3);
+}
+
 function drawModels(summary, stillActive) {
   const models = summary.model_comparison;
+  drawModelInspection(models, summary.ppg_reference);
   renderRows('modelRows', models.map(({ label, n_features, binary }) => [
     label, n_features, percent(binary.accuracy), percent(binary.balanced_accuracy),
     percent(binary.macro_f1), format(binary.roc_auc, 3),
@@ -261,15 +296,17 @@ function fillParticipants(summary) {
   }
 }
 
-function showSignalStudio(summary) {
+async function showSignalStudio(summary, stillActive) {
   const raw = summary.raw_dataset_available;
-  byId('signalMode').textContent = raw ? 'MAUS WAVEFORMS' : 'SAVED MAUS EXAMPLE';
-  byId('signalExample').hidden = raw;
+  byId('signalMode').textContent = raw ? 'RECORDED MAUS WAVEFORMS' : '';
+  byId('signalHosted').hidden = true;
   byId('signalLive').hidden = !raw;
-  byId('rawDatasetNotice').textContent = summary.hosted ?
-    'Interactive waveform inspection is available in the local app with an authorized copy of MAUS.' :
-    'Place an authorized copy of MAUS.zip in the local data folder to enable all four interactive waveforms.';
-  if (raw) return loadSignal();
+  if (raw) {
+    await loadSignal();
+    return;
+  }
+  const evidence = await readEvidence('signal-evidence');
+  if (stillActive()) signalStudio.open(evidence, summary.subjects);
 }
 
 async function drawSignal(record) {
@@ -340,7 +377,10 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
   currentPage = page;
   const version = ++pageVersion;
   const stillActive = () => pageVersion === version;
-  if (page !== 'signals') signalRequest?.abort();
+  if (page !== 'signals') {
+    signalRequest?.abort();
+    signalStudio.pause();
+  }
   byId('workspaceError').hidden = true;
   for (const section of sections) {
     const active = section.id === `p-${page}`;
@@ -363,7 +403,7 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
     fillParticipants(summary);
     if (!stillActive()) return;
     if (page === 'overview') await drawOverview(summary, stillActive);
-    if (page === 'signals') await showSignalStudio(summary);
+    if (page === 'signals') await showSignalStudio(summary, stillActive);
     if (page === 'cohort') await drawCohort(stillActive);
     if (page === 'models') await drawModels(summary, stillActive);
   } catch {

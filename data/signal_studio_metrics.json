@@ -1,0 +1,18 @@
+{
+  "ecg": [
+    {"column":"ecg_hr_mean_bpm_mean","label":"Mean heart rate","unit":"bpm","digits":1},
+    {"column":"ecg_hrv_sd_ms_mean","label":"Mean interval SD","unit":"ms","digits":1}
+  ],
+  "fppg": [
+    {"column":"fppg_hr_mean_bpm_mean","label":"Mean pulse rate","unit":"bpm","digits":1},
+    {"column":"fppg_hrv_sd_ms_mean","label":"Mean interval SD","unit":"ms","digits":1}
+  ],
+  "wppg": [
+    {"column":"wppg_hr_mean_bpm_mean","label":"Mean pulse rate","unit":"bpm","digits":1},
+    {"column":"wppg_hrv_sd_ms_mean","label":"Mean interval SD","unit":"ms","digits":1}
+  ],
+  "gsr": [
+    {"column":"gsr_tonic_mean_mean","label":"Mean tonic level","unit":"native units","digits":3},
+    {"column":"gsr_phasic_sd_mean","label":"Mean phasic SD","unit":"native units","digits":3}
+  ]
+}
