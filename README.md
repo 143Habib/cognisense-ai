@@ -32,7 +32,7 @@ CogniSense AI is a local-first research application for exploring physiological 
 - **Signal Studio** — play and scrub clearly labelled simulations for all four sensor channels, inspect saved trial-level MAUS measurements, and view a recorded fingertip PPG figure. An authorized MAUS archive enables recorded 20-second waveform windows in the local app.
 - **Cohort Map** — explore a three-dimensional PCA projection of the multimodal trial feature space and filter by task or participant.
 - **Model Evidence** — compare modality-level and all-sensor-fusion results, switch between their confusion matrices, and inspect the separately evaluated fingertip-PPG reference baseline.
-- **AI Insights** — replay six MAUS trials per participant, download a trial report and ask an on-device language model to explain the selected evidence.
+- **AI Insights** — replay six MAUS trials per participant, download a trial report and ask an server-hosted language model to explain the selected evidence.
 - **Research** — review the processing and evaluation workflow, evidence, and limitations.
 
 The interface uses a restrained forest-green/graphite visual system. The overview features a translucent 3D brain illustration with independently rotating orbital paths; the brain remains stationary.
@@ -82,20 +82,20 @@ These are internal estimates from a small, single-dataset cohort. Fusion is not 
 
 1. Import this GitHub repository into Vercel and select the `main` branch.
 2. Keep the Root Directory at the repository root and select **Other** as the Framework Preset. The checked-in `vercel.json` sets the install command (`npm ci --ignore-scripts`), build command (`npm run build`), and output directory (`dist`).
-3. Select **Deploy**. The hosted dashboard requires no environment variables or Python server.
+3. Select **Deploy**. The hosted dashboard and research assistant require no API key, environment variables, or Python server.
 
 The demo serves Overview, Signal Studio, Cohort Map, Model Evidence, AI Insights, and Research. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
 
-To check the same build locally, run `npm ci --ignore-scripts` and `npm run build`, then serve `dist` with a static web server.
+To preview the dashboard assets locally, run `npm ci --ignore-scripts` and `npm run build`, then serve `dist` with a static web server. Run `vercel dev` for the assistant endpoint too. The deployment install step prepares and verifies the pinned model files before packaging the function.
 
 ## AI Insights demo
 
 1. Open **AI Insights**, select a participant, and click a trial or **Replay session**. The cards show stored MAUS-derived features and a held-out lab-model estimate. The NASA-TLX difference uses the same participant’s mean of the available 0-back trials.
-2. Select **Start AI**. The browser downloads about 140 MB of model files from Hugging Face on first use and tries to reuse its browser cache. Prefer a recent desktop browser for the first load. No provider API key is required.
-3. Ask an English question about the selected report, the fusion estimate, or general study pacing. The pinned [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) model runs in a browser worker using Transformers.js and WebAssembly. Questions and selected evidence are processed on-device. Displayed report values come directly from the saved data. Text generation may be unavailable when the model cannot be downloaded or when an answer cannot be grounded in the selected evidence.
+2. Click a suggested question or type an English question and select **Ask AI**. The report evidence appears immediately.
+3. The deployed endpoint runs a pinned [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) model. The server loads the selected trial from the saved research data. The browser does not download the model. If the model is unavailable or the generated reply cannot be grounded in the trial, the app retains the labelled report evidence and explains what happened.
 4. Use **Download trial report** to save the selected MAUS trial as a CSV.
 
-The Python dashboard can run the same AI tab after `npm ci --ignore-scripts` in the project folder. The report and replay also run without the language model.
+The Python dashboard includes the same report and replay. AI generation uses the hosted endpoint in Vercel deployments, or the same function under `vercel dev`.
 
 This tab uses recorded MAUS data to demonstrate the workflow. Connecting a future wearable would require an authenticated device data path, signal-quality checks, and validation on readings from that device. Any patient-facing or clinician-facing workflow would also require appropriate data protection, access controls, and clinical validation before use.
 

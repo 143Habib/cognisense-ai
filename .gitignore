@@ -27,3 +27,6 @@ data/maus_research_subset.zip
 node_modules/
 dist/
 .vercel/
+
+# Prepared language model files
+.assistant-model/

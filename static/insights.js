@@ -5,26 +5,19 @@ const insightWorkspace = (() => {
   const participant = byId('insightParticipant');
   const timeline = byId('insightTimeline');
   const replay = byId('insightReplay');
-  const load = byId('insightLoad');
   const exportReport = byId('insightExport');
   const send = byId('insightSend');
   const questionInput = byId('insightQuestion');
   const chat = byId('insightChat');
   const status = byId('insightStatus');
   const engine = byId('insightEngine');
-  const progress = byId('insightProgress');
   let evidence;
   let trial = 1;
   let replayTimer;
-  let worker;
-  let ready = false;
   let pending;
-  let requestId = 0;
   let report;
 
   const healthQuestion = /\b(diagnos\w*|treat\w*|medic\w*|prescri\w*|disease|emergency|symptoms?|medical condition|arrhythmia|hypertension|bradycardia|tachycardia|heart attack|chest pain|blood pressure|dose|normal heart rate|doctor|patient|health risk)\b|রোগ|ওষুধ|চিকিৎসা|ডাক্তার|বুকে ব্যথা|হার্ট অ্যাটাক/i;
-  const researchQuestion = /\b(maus|workload|nasa|tlx|ecg|ppg|gsr|eda|fusion|report|participant|estimate|experiment|trial|data|reading|rate|study|pace|pacing|break|focus|rest|measure\w*|model|label|result|baseline|back|task|group|session|practical|chang\w*|compar\w*)\b/i;
-  const riskyAnswer = /\b(prescri\w*|dosage|cure\w*|arrhythmia|hypertension|bradycardia|tachycardia|heart attack|cardiac arrest|blood pressure|low risk|high risk|your health|seek emergency|consult your doctor|normal heart rate|abnormal heart rate|healthy range|take medication|underperform\w*|overtrain\w*|diagnos\w*|disease|treatment|mental illness)\b/i;
 
   function fixed(value, digits = 1) {
     return Number.isFinite(value) ? value.toFixed(digits) : null;
@@ -170,158 +163,85 @@ const insightWorkspace = (() => {
     chat.scrollTop = chat.scrollHeight;
   }
 
-  function resetEngine(message) {
-    worker?.terminate();
-    worker = undefined;
-    pending = undefined;
-    ready = false;
-    byId('insightLoading').hidden = false;
-    load.disabled = false;
-    load.textContent = 'Retry AI';
-    send.disabled = true;
-    progress.hidden = true;
-    engine.textContent = 'Model unavailable';
-    status.textContent = message;
-  }
-
-  function questionContext(row, question) {
-    const nasa = fixed(row.nasa);
-    const baseline = fixed(row.mean);
-    const change = fixed(row.difference);
-    const direction = Number(change) === 0 ? 'equal to' : row.difference > 0 ? 'higher than' : 'lower than';
-    const match = row.group === row.prediction;
-    const comparison = change === null ? 'The baseline comparison is unavailable.' :
-      `Self-reported NASA-TLX was ${direction} this participant's own baseline.`;
-    const fusion = row.prediction ?
-      `The held-out fusion estimate ${match ? 'agreed' : 'disagreed'} with the recorded task group.` :
-      'The held-out fusion estimate is unavailable.';
-    const measurement = (key, digits) => fixed(row.channels[key].metrics[0], digits);
-
-    if (/\b(pace|pacing|break|focus|rest|habit|study tip|suggest\w*|practical)\b/i.test(question)) {
+  function reportAnswer(row, question) {
+    const value = (number, digits) => fixed(number, digits) ?? 'unavailable';
+    if (/\b(break|pace|pacing|study habit|study tip|practical)\b|বিরতি|পড়ার|পড়ার/i.test(question)) {
       return {
-        kind: 'tip',
-        context: `${comparison} The scores describe a lab study, so use only general study pacing tips.`,
+        heading: 'Study prompt',
+        text: 'Choose a stopping point in your next study block. After completing it, take a short break before starting the next task.',
       };
     }
-
-    if (/\b(fusion|predict\w*|model|estimate|match|disagree\w*)\b/i.test(question)) {
+    if (/\b(fusion|predict\w*|model|estimate|match|disagree\w*)\b|মডেল/i.test(question)) {
+      const outcome = row.prediction == null ? 'No prediction was saved for this trial.' :
+        `The recorded group was ${row.group}. The held-out model estimated ${row.prediction}.`;
+      return { heading: 'Model evidence', text: outcome };
+    }
+    if (/\b(ecg|ppg|pulse|eda|gsr|sensor|rate)\b/i.test(question)) {
       return {
-        kind: 'fusion',
-        context: `${fusion} This compares a machine-learning label with the experimental task label.`,
-        evidence: `Recorded task group: ${row.group ?? '—'} · Held-out fusion estimate: ${row.prediction ?? '—'}`,
-        match: row.prediction == null ? null : match,
+        heading: 'Sensor readings',
+        text: `Mean ECG heart rate: ${value(row.channels.ecg.metrics[0])} bpm · Mean fingertip PPG pulse: ${value(row.channels.fppg.metrics[0])} bpm · Mean tonic EDA: ${value(row.channels.gsr.metrics[0], 3)} native units.`,
       };
     }
-
-    if (/\b(nasa|tlx|workload|baseline|compare|0-back|higher|lower)\b/i.test(question)) {
-      return {
-        kind: 'baseline',
-        context: `${comparison} NASA-TLX is a self-report score.`,
-        evidence: `Trial NASA-TLX: ${nasa ?? '—'} · Participant’s 0-back mean: ${baseline ?? '—'} · Difference: ${change ?? '—'}`,
-        direction: change === null ? null : direction,
-      };
-    }
-
+    const change = row.difference == null ? '' :
+      ` Difference from the same participant’s 0-back mean: ${value(row.difference)} points.`;
     return {
-      kind: 'report',
-      context: `This is a ${row.task} task. ${comparison} ${fusion} ECG, PPG and EDA are recorded sensor measurements.`,
-      evidence: `Mean ECG: ${measurement('ecg', 1) ?? '—'} bpm · Mean fingertip PPG: ${measurement('fppg', 1) ?? '—'} bpm · Mean tonic EDA: ${measurement('gsr', 3) ?? '—'} native units`,
+      heading: 'MAUS report evidence',
+      text: `The ${row.task} trial had an adjusted NASA-TLX rating of ${value(row.nasa)}. Participant’s 0-back mean: ${value(row.mean)}.${change}`,
     };
   }
 
-  function usableAnswer(answer, response) {
-    if (answer.length < 18 || answer.length > 340 || riskyAnswer.test(answer) ||
-        /\b(ignore|instruction|system prompt|clinically|medical advice|performance improved|requires support)\b/i.test(answer)) return false;
-    if (/[0-9]/.test(answer.replace(/\b[023]-back\b/gi, ''))) return false;
-    if (response.kind === 'baseline' && response.direction) {
-      const upward = /\b(higher|above|greater|increas\w*|rose|ris\w*)\b/i;
-      const downward = /\b(lower|below|less|decreas\w*|fell|drop\w*)\b/i;
-      if (response.direction === 'higher than') return upward.test(answer) && !downward.test(answer);
-      if (response.direction === 'lower than') return downward.test(answer) && !upward.test(answer);
-    }
-    if (response.kind === 'fusion' && response.match !== null) {
-      const mismatch = /\b(disagre\w*|different|differ\w*|did not|didn['’]t|doesn['’]t|does not|no match|not match|mismatch\w*|incorrect\w*)\b/i;
-      return response.match ? !mismatch.test(answer) && /\b(match\w*|agre\w*|same)\b/i.test(answer) : mismatch.test(answer);
-    }
-    return true;
-  }
-
-  function onWorkerMessage({ data }) {
-    if (data.type === 'progress') {
-      progress.value = Math.min(100, Math.max(0, data.progress || 0));
-      engine.textContent = progress.value < 100 ? `Downloading ${Math.floor(progress.value)}%` : 'Initializing';
-      return;
-    }
-    if (data.type === 'ready') {
-      ready = true;
-      send.disabled = false;
-      byId('insightLoading').hidden = true;
-      engine.textContent = 'On-device AI ready';
+  async function ask(question) {
+    if (pending || !report || question.length < 2) return;
+    addMessage('user', 'You', question);
+    questionInput.value = '';
+    if (healthQuestion.test(question)) {
       status.textContent = '';
+      addMessage('report', 'Research scope', 'This MAUS report describes a research task. It cannot assess someone’s health or guide treatment.');
       return;
     }
-    if (data.type === 'error' && data.stage === 'load') {
-      resetEngine('The AI model could not load. Check your connection and retry. The report is still available.');
-      return;
-    }
-    if (!pending || pending.id !== data.id) return;
-    const completed = pending;
-    pending = undefined;
-    send.disabled = false;
-    if (data.type === 'answer' && usableAnswer(data.answer, completed)) {
-      const reply = completed.evidence ? `${data.answer}\n\nReport data: ${completed.evidence}` : data.answer;
-      addMessage('assistant', `AI · Participant ${completed.participant} · Trial ${completed.trial}`, reply);
-      status.textContent = '';
-    } else {
-      status.textContent = 'A report-grounded answer could not be shown. Try a more specific question about the displayed evidence.';
-    }
-  }
-
-  load.addEventListener('click', () => {
-    if (worker) return;
-    load.disabled = true;
-    engine.textContent = 'Loading model';
-    status.textContent = 'Preparing the language model…';
-    progress.hidden = false;
-    progress.value = 0;
+    pauseReplay();
+    const selected = report;
+    const source = `Participant ${selected.participant} · Trial ${selected.trial}`;
+    const grounding = reportAnswer(selected, question);
+    addMessage('report', `${grounding.heading} · ${source}`, grounding.text);
+    pending = true;
+    send.disabled = true;
+    engine.textContent = 'Generating';
+    status.textContent = 'AI is preparing an explanation from the selected trial…';
     try {
-      worker = new Worker('/static/insight-worker.js', { type: 'module' });
-      worker.addEventListener('message', onWorkerMessage);
-      worker.addEventListener('error', () => resetEngine('AI could not start in this browser. You can still explore the report.'));
-      worker.postMessage({ type: 'load' });
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ participant: selected.participant, trial: selected.trial, question }),
+        signal: AbortSignal.timeout(22000),
+      });
+      const result = await response.json();
+      if (response.ok && typeof result.answer === 'string' && result.answer.trim()) {
+        addMessage('assistant', `AI explanation · ${source}`, result.answer.trim());
+        engine.textContent = 'AI responded';
+        status.textContent = '';
+      } else if (result.code === 'UNGROUNDED') {
+        engine.textContent = 'Report evidence';
+        status.textContent = 'The AI reply did not pass the evidence check. The verified report evidence is shown above.';
+      } else {
+        throw new Error('Assistant unavailable');
+      }
     } catch {
-      resetEngine('AI could not start in this browser. You can still explore the report.');
+      engine.textContent = 'Report evidence';
+      status.textContent = 'AI is temporarily unavailable. The verified report evidence is shown above.';
+    } finally {
+      pending = false;
+      send.disabled = false;
     }
-  });
+  }
 
   for (const button of document.querySelectorAll('[data-insight-prompt]')) {
-    button.addEventListener('click', () => {
-      questionInput.value = button.dataset.insightPrompt;
-      questionInput.focus();
-    });
+    button.addEventListener('click', () => { void ask(button.dataset.insightPrompt); });
   }
 
   byId('insightForm').addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!ready || pending || !report) return;
-    const question = questionInput.value.trim();
-    if (!question) return;
-    if (healthQuestion.test(question)) {
-      status.textContent = 'This MAUS report cannot assess someone’s health or guide treatment. Ask about the experimental results or study pacing.';
-      return;
-    }
-    if (!researchQuestion.test(question)) {
-      status.textContent = 'Ask about the selected report, the model estimate or study pacing.';
-      return;
-    }
-    pauseReplay();
-    const context = questionContext(report, question);
-    pending = { id: ++requestId, participant: report.participant, trial: report.trial, ...context };
-    send.disabled = true;
-    status.textContent = 'Generating a reply from this trial…';
-    addMessage('user', 'You', question);
-    questionInput.value = '';
-    worker.postMessage({ type: 'ask', id: pending.id, question, context: pending.context, kind: pending.kind });
+    void ask(questionInput.value.trim());
   });
 
   return {
@@ -329,7 +249,7 @@ const insightWorkspace = (() => {
       evidence = payload;
       if (!participant.options.length) {
         participant.replaceChildren(...subjects.map((subject) => new Option(subject, subject)));
-        participant.disabled = replay.disabled = exportReport.disabled = false;
+        participant.disabled = replay.disabled = exportReport.disabled = send.disabled = false;
       }
       drawTimeline();
     },

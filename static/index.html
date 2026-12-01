@@ -351,20 +351,15 @@ img,svg,canvas{max-width:100%}
 
     <section class="panel insight-assistant" aria-labelledby="insightAssistantHeading">
       <div class="insight-card-header">
-        <div><h3 id="insightAssistantHeading">Research assistant</h3><p class="sub">Answers are generated in your browser from the selected report.</p></div>
-        <span class="studio-tag" id="insightEngine">Model idle</span>
-      </div>
-      <div class="insight-loading" id="insightLoading">
-        <button class="action primary" type="button" id="insightLoad">Start AI</button>
-        <p class="sub" id="insightDownloadNote">First use downloads about 140 MB of model files. Use an English question for this demo.</p>
-        <progress id="insightProgress" max="100" aria-label="AI model download" hidden></progress>
+        <div><h3 id="insightAssistantHeading">Research assistant</h3><p class="sub">Ask in English about the selected trial. The report evidence appears as the AI prepares its explanation.</p></div>
+        <span class="studio-tag" id="insightEngine">MAUS assistant</span>
       </div>
       <p class="sub insight-status" id="insightStatus" role="status"></p>
       <div id="insightChat" class="insight-chat" role="log" aria-label="AI conversation" hidden></div>
       <div class="insight-prompts" aria-label="Suggested questions">
-        <button type="button" class="action" data-insight-prompt="What changed compared with this participant’s 0-back trials?">Compare with 0-back</button>
-        <button type="button" class="action" data-insight-prompt="Did the fusion estimate agree with the recorded task group? Explain what the result means.">Explain model estimate</button>
-        <button type="button" class="action" data-insight-prompt="What is one practical, low-risk way to pace a demanding study session?">Suggest a study break</button>
+        <button type="button" class="action" data-insight-prompt="How did NASA-TLX compare to the 0-back baseline?">Compare with 0-back</button>
+        <button type="button" class="action" data-insight-prompt="Did the fusion estimate match the recorded task group?">Explain model estimate</button>
+        <button type="button" class="action" data-insight-prompt="What is one practical way to pace a demanding study session?">Suggest a study break</button>
       </div>
       <form id="insightForm" class="insight-form">
         <label class="studio-sr" for="insightQuestion">Ask about this report</label>
