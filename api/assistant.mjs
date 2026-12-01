@@ -184,6 +184,26 @@ async function answerRequest(method, payload) {
 }
 
 export default async function assistant(request, response) {
+  if (request.method === 'GET' && new URL(request.url, 'https://cognisense-ai-nine.vercel.app').searchParams.has('check-hosted')) {
+    const token = request.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
+    let available = false;
+    let check = 'identity_unavailable';
+    if (typeof token === 'string' && token) {
+      try {
+        const result = await fetch('https://ai-gateway.vercel.sh/v1/credits', {
+          headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(7000),
+        });
+        check = String(result.status);
+        if (result.ok) {
+          const data = await result.json();
+          available = Number(data.balance) > 0;
+        }
+      } catch { check = 'network_unavailable'; }
+    }
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    response.end(JSON.stringify({ available, check }));
+    return;
+  }
   let result;
   try {
     let payload;
