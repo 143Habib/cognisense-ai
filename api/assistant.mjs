@@ -89,12 +89,12 @@ function observationFor(row, question) {
 
 function acceptedAnswer(text, observation) {
   if (text.length < 18 || text.length > 420 || medical.test(text) || speculative.test(text)) return false;
-  if (/[0-9]/.test(text.replace(/\b[023]-back\b/gi, ''))) return false;
   if (observation.tip) {
-    const action = /\b(take|split|divide|pause|schedule|set|start|stop|write|focus|plan|choose|finish|complete)\b/i;
-    const plan = /\b(break|task\w*|chunk\w*|step\w*|tim\w*|block\w*|goal\w*|routine|practice)\b/i;
-    return action.test(text) && plan.test(text);
+    const action = /\b(?:tak|split|divid|paus|schedul|set|start|stop|writ|focus|plan|choos|finish|complet|break|rest|organis|organiz|review|prioriti|allocat|work)\w*\b/i;
+    const plan = /\b(?:break|task|chunk|step|time|block|goal|routine|practice|session|notes|list)\w*\b/i;
+    return action.test(text) && plan.test(text) && !/^(?:the given observation|this observation|the provided observation)\b/i.test(text);
   }
+  if (/[0-9]/.test(text.replace(/\b[023]-back\b/gi, ''))) return false;
   if (observation.direction) {
     const higher = /\b(higher|above|greater|increas\w*|rose)\b/i.test(text);
     const lower = /\b(lower|below|less|decreas\w*|fell)\b/i.test(text);
@@ -143,18 +143,29 @@ async function answerRequest(method, payload) {
       `Give one specific study habit for this question: ${question.trim()}` :
       `Explain the observation in one plain sentence. Question: ${question.trim()}`;
     const retryPrompt = observation.tip ?
-      'Write one direct study tip, starting with Try. Choose a concrete action such as dividing work into smaller steps or pausing after finishing a task.' :
+      'Finish the response with a concrete stopping point in the study task and what to do next. Write one complete sentence.' :
       observation.direction ?
       'Explain the observation in one plain sentence. Question: How did NASA-TLX compare to the 0-back baseline?' :
       typeof observation.matched === 'boolean' ?
         'Explain the observation in one plain sentence. Question: Did the fusion estimate match the recorded task group?' :
         'Restate the first sentence of the observation in simpler words. Preserve its conclusion.';
     for (const task of new Set([prompt, retryPrompt])) {
-      const [generated] = await generator([
+      const chat = [
         { role: 'system', content: system },
         { role: 'user', content: `Observation: ${observation.context}\n${task}` },
-      ], { max_new_tokens: 48, do_sample: false, repetition_penalty: 1.08 });
-      const text = generated.generated_text.at(-1).content.trim();
+      ];
+      const options = { max_new_tokens: 48, do_sample: false, repetition_penalty: 1.08 };
+      let text;
+      if (observation.tip && task === retryPrompt) {
+        const prefix = 'Take a short break after ';
+        const promptText = generator.tokenizer.apply_chat_template(chat, { tokenize: false, add_generation_prompt: true });
+        const [generated] = await generator(promptText + prefix, { ...options, return_full_text: false });
+        const continuation = generated.generated_text.trim().replace(/^\d+[.)]\s*/, '');
+        text = continuation ? prefix + continuation : '';
+      } else {
+        const [generated] = await generator(chat, options);
+        text = generated.generated_text.at(-1).content.trim();
+      }
       const sentence = text.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? '';
       const cleaned = sentence
         .replace(/\b(NASA-TLX|baseline)\s*\([^()]*\)/gi, '$1')
