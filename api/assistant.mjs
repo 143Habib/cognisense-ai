@@ -105,17 +105,9 @@ function reply(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-export default async function assistant(request) {
-  if (request.method === 'GET') return reply({ engine: 'SmolLM2-135M-Instruct', source: 'Recorded MAUS' });
-  if (request.method !== 'POST') return reply({ code: 'METHOD' }, 405);
-  let payload;
-  try {
-    const body = await request.text();
-    if (body.length > 2000) return reply({ code: 'INPUT' }, 413);
-    payload = JSON.parse(body);
-  } catch {
-    return reply({ code: 'INPUT' }, 400);
-  }
+async function answerRequest(method, payload) {
+  if (method === 'GET') return reply({ engine: 'SmolLM2-135M-Instruct', source: 'Recorded MAUS' });
+  if (method !== 'POST') return reply({ code: 'METHOD' }, 405);
   const { participant, trial, question } = payload ?? {};
   if (typeof participant !== 'string' || !/^\d{3}$/.test(participant) ||
       !Number.isInteger(trial) || trial < 1 || trial > 6 ||
@@ -163,4 +155,33 @@ export default async function assistant(request) {
   } finally {
     generating = false;
   }
+}
+
+export default async function assistant(request, response) {
+  let result;
+  try {
+    let payload;
+    if (request.method === 'POST') {
+      if (Number(request.headers['content-length']) > 2000) {
+        throw new RangeError('Request body too large');
+      }
+      let body = request.body;
+      if (body === undefined) {
+        const chunks = [];
+        let length = 0;
+        for await (const chunk of request) {
+          length += chunk.length;
+          if (length > 2000) throw new RangeError('Request body too large');
+          chunks.push(chunk);
+        }
+        body = Buffer.concat(chunks);
+      }
+      payload = typeof body === 'string' || Buffer.isBuffer(body) ? JSON.parse(String(body)) : body;
+    }
+    result = await answerRequest(request.method, payload);
+  } catch (error) {
+    result = reply({ code: 'INPUT' }, error instanceof RangeError ? 413 : 400);
+  }
+  response.writeHead(result.status, Object.fromEntries(result.headers));
+  response.end(await result.text());
 }
