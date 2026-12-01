@@ -1,14 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci --ignore-scripts && npm run prepare:assistant",
+  "installCommand": "npm ci --ignore-scripts",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
     "api/assistant.mjs": {
-      "maxDuration": 60,
-      "includeFiles": "{.assistant-model/**,data/maus_multimodal_trial_features.csv,data/multimodal_loso_predictions.csv,data/signal_studio_metrics.json}",
-      "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v3/{darwin,win32,linux/arm64}/**"
+      "maxDuration": 45,
+      "includeFiles": "data/{maus_multimodal_trial_features.csv,multimodal_loso_predictions.csv}"
     }
   }
 }

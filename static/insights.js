@@ -10,14 +10,14 @@ const insightWorkspace = (() => {
   const questionInput = byId('insightQuestion');
   const chat = byId('insightChat');
   const status = byId('insightStatus');
-  const engine = byId('insightEngine');
+  const modeButtons = [...document.querySelectorAll('[data-insight-mode]')];
+  const conversations = { personal: [], maus: [] };
+  let mode = 'personal';
   let evidence;
   let trial = 1;
   let replayTimer;
   let pending;
   let report;
-
-  const healthQuestion = /\b(diagnos\w*|treat\w*|medic\w*|prescri\w*|disease|emergency|symptoms?|medical condition|arrhythmia|hypertension|bradycardia|tachycardia|heart attack|chest pain|blood pressure|dose|normal heart rate|doctor|patient|health risk)\b|রোগ|ওষুধ|চিকিৎসা|ডাক্তার|বুকে ব্যথা|হার্ট অ্যাটাক/i;
 
   function fixed(value, digits = 1) {
     return Number.isFinite(value) ? value.toFixed(digits) : null;
@@ -45,6 +45,7 @@ const insightWorkspace = (() => {
     report = { ...current, participant: participant.value, mean, difference };
 
     byId('insightRecord').textContent = `Participant ${participant.value} · Trial ${trial} · ${current.task}`;
+    if (mode === 'maus') showContext();
     showValue('insightNasa', fixed(current.nasa));
     showValue('insightPpg', fixed(current.channels.fppg.metrics[0]), 'bpm');
     showValue('insightEcg', fixed(current.channels.ecg.metrics[0]), 'bpm');
@@ -148,108 +149,138 @@ const insightWorkspace = (() => {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseReplay(); });
 
-  function addMessage(role, heading, message) {
-    chat.hidden = false;
-    const item = document.createElement('div');
-    item.className = 'insight-message';
-    item.dataset.role = role;
-    const title = document.createElement('span');
-    title.textContent = heading;
-    const body = document.createElement('p');
-    body.textContent = message;
-    item.append(title, body);
-    chat.append(item);
-    while (chat.children.length > 12) chat.firstElementChild.remove();
+  function showContext() {
+    const text = mode === 'personal' ? 'Based on what you share. A wearable is not connected.' :
+      report ? `Recorded MAUS participant ${report.participant} · Trial ${report.trial} · ${report.task}` :
+        'Choose a recorded MAUS trial.';
+    byId('insightContextText').textContent = text;
+    for (const button of modeButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.insightMode === mode));
+    }
+  }
+
+  function renderChat() {
+    const turns = conversations[mode];
+    chat.replaceChildren();
+    if (!turns.length) {
+      const greeting = document.createElement('div');
+      greeting.className = 'insight-chat-empty';
+      const title = document.createElement('strong');
+      title.textContent = mode === 'personal' ? 'What’s on your mind?' : 'What would you like to know about this trial?';
+      const detail = document.createElement('p');
+      detail.textContent = mode === 'personal' ? 'কী নিয়ে চাপ লাগছে, কী কাজ বাকি, বা কোথা থেকে শুরু করবে—নিজের ভাষায় বলো।' :
+        'এটা MAUS-এর রেকর্ড করা গবেষণা ডেটা। চাইলে ফলটা নিয়ে বাংলাতেও কথা বলতে পারো।';
+      greeting.append(title, detail);
+      chat.append(greeting);
+    }
+    for (const turn of turns) {
+      const item = document.createElement('div');
+      item.className = 'insight-message';
+      item.dataset.role = turn.role;
+      const title = document.createElement('span');
+      title.textContent = turn.role === 'user' ? 'You' : 'CogniSense';
+      const body = document.createElement('p');
+      body.textContent = turn.content;
+      item.append(title, body);
+      chat.append(item);
+    }
     chat.scrollTop = chat.scrollHeight;
   }
 
-  function reportAnswer(row, question) {
-    const value = (number, digits) => fixed(number, digits) ?? 'unavailable';
-    if (/\b(break|pace|pacing|study habit|study tip|practical)\b|বিরতি|পড়ার|পড়ার/i.test(question)) {
-      return {
-        heading: 'Study prompt',
-        text: 'Choose a stopping point in your next study block. After completing it, take a short break before starting the next task.',
-      };
-    }
-    if (/\b(fusion|predict\w*|model|estimate|match|disagree\w*)\b|মডেল/i.test(question)) {
-      const outcome = row.prediction == null ? 'No prediction was saved for this trial.' :
-        `The recorded group was ${row.group}. The held-out model estimated ${row.prediction}.`;
-      return { heading: 'Model evidence', text: outcome };
-    }
-    if (/\b(ecg|ppg|pulse|eda|gsr|sensor|rate)\b/i.test(question)) {
-      return {
-        heading: 'Sensor readings',
-        text: `Mean ECG heart rate: ${value(row.channels.ecg.metrics[0])} bpm · Mean fingertip PPG pulse: ${value(row.channels.fppg.metrics[0])} bpm · Mean tonic EDA: ${value(row.channels.gsr.metrics[0], 3)} native units.`,
-      };
-    }
-    const change = row.difference == null ? '' :
-      ` Difference from the same participant’s 0-back mean: ${value(row.difference)} points.`;
-    return {
-      heading: 'MAUS report evidence',
-      text: `The ${row.task} trial had an adjusted NASA-TLX rating of ${value(row.nasa)}. Participant’s 0-back mean: ${value(row.mean)}.${change}`,
-    };
+  function setPending(value) {
+    pending = value;
+    send.disabled = Boolean(value);
+    byId('insightNewChat').disabled = Boolean(value);
+    for (const button of modeButtons) button.disabled = Boolean(value);
   }
 
   async function ask(question) {
-    if (pending || !report || question.length < 2) return;
-    addMessage('user', 'You', question);
-    questionInput.value = '';
-    if (healthQuestion.test(question)) {
-      status.textContent = '';
-      addMessage('report', 'Research scope', 'This MAUS report describes a research task. It cannot assess someone’s health or guide treatment.');
+    if (pending || !question) return;
+    if (mode === 'maus' && !report) {
+      status.textContent = 'Choose a recorded trial to use this context.';
       return;
     }
     pauseReplay();
-    const selected = report;
-    const source = `Participant ${selected.participant} · Trial ${selected.trial}`;
-    const grounding = reportAnswer(selected, question);
-    addMessage('report', `${grounding.heading} · ${source}`, grounding.text);
-    pending = true;
-    send.disabled = true;
-    engine.textContent = 'Generating';
-    status.textContent = 'AI is preparing an explanation from the selected trial…';
+    const turns = conversations[mode];
+    const message = { role: 'user', content: question };
+    turns.push(message);
+    renderChat();
+    questionInput.value = '';
+    status.textContent = 'CogniSense is thinking…';
+    setPending(true);
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ participant: selected.participant, trial: selected.trial, question }),
-        signal: AbortSignal.timeout(22000),
+        body: JSON.stringify({
+          mode, language: byId('insightLanguage').value,
+          ...(mode === 'maus' ? { participant: report.participant, trial: report.trial } : {}),
+          messages: turns.slice(-9),
+        }),
+        signal: AbortSignal.timeout(65000),
       });
       const result = await response.json();
-      if (response.ok && typeof result.answer === 'string' && result.answer.trim()) {
-        addMessage('assistant', `AI explanation · ${source}`, result.answer.trim());
-        engine.textContent = 'AI responded';
-        status.textContent = '';
-      } else if (result.code === 'UNGROUNDED') {
-        engine.textContent = 'Report evidence';
-        status.textContent = 'The AI reply did not pass the evidence check. The verified report evidence is shown above.';
-      } else {
-        throw new Error('Assistant unavailable');
+      if (!response.ok || typeof result.answer !== 'string' || !result.answer.trim()) {
+        throw new Error(result.code || 'UNAVAILABLE');
       }
-    } catch {
-      engine.textContent = 'Report evidence';
-      status.textContent = 'AI is temporarily unavailable. The verified report evidence is shown above.';
+      turns.push({ role: 'assistant', content: result.answer.trim() });
+      if (turns.length > 24) turns.splice(0, turns.length - 24);
+      renderChat();
+      status.textContent = '';
+    } catch (error) {
+      turns.pop();
+      renderChat();
+      questionInput.value = question;
+      const errors = {
+        BUSY: 'The AI service is busy. Your message is still here.',
+        AUTH_REQUIRED: 'The hosted AI still needs account activation. Your message is still here.',
+        FREE_MODEL_UNAVAILABLE: 'The hosted model is temporarily unavailable. Your message is still here.',
+      };
+      status.textContent = errors[error.message] || 'The AI could not answer right now. Your message is still here. Try again.';
+
     } finally {
-      pending = false;
-      send.disabled = false;
+      setPending(false);
     }
   }
 
-  for (const button of document.querySelectorAll('[data-insight-prompt]')) {
-    button.addEventListener('click', () => { void ask(button.dataset.insightPrompt); });
+  for (const button of modeButtons) {
+    button.addEventListener('click', () => {
+      mode = button.dataset.insightMode;
+      status.textContent = '';
+      showContext();
+      renderChat();
+    });
   }
+
+  byId('insightNewChat').addEventListener('click', () => {
+    conversations[mode].length = 0;
+    status.textContent = '';
+    questionInput.value = '';
+    renderChat();
+    questionInput.focus();
+  });
 
   byId('insightForm').addEventListener('submit', (event) => {
     event.preventDefault();
     void ask(questionInput.value.trim());
   });
 
+  questionInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      byId('insightForm').requestSubmit();
+    }
+  });
+
+  showContext();
+  renderChat();
+
   return {
     open(payload, subjects) {
       evidence = payload;
       if (!participant.options.length) {
         participant.replaceChildren(...subjects.map((subject) => new Option(subject, subject)));
-        participant.disabled = replay.disabled = exportReport.disabled = send.disabled = false;
+        participant.disabled = replay.disabled = exportReport.disabled = false;
       }
       drawTimeline();
     },

@@ -2,11 +2,9 @@
   "name": "cognisense-ai",
   "private": true,
   "scripts": {
-    "build": "node scripts/build-vercel.mjs",
-    "prepare:assistant": "node --use-env-proxy scripts/prepare-assistant.mjs"
+    "build": "node scripts/build-vercel.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "3.8.1",
     "csv-parse": "7.0.3"
   },
   "engines": {

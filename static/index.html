@@ -313,15 +313,40 @@ img,svg,canvas{max-width:100%}
     <div>
       <span class="kicker">CogniSense AI</span>
       <h2 id="insightsHeading">AI Insights</h2>
-      <p>Replay a participant’s MAUS trials, see how their report changes, and ask AI to explain the evidence.</p>
+      <p>Talk through your workload and plan what to do next. Chat in বাংলা, Banglish, or English.</p>
     </div>
     <div class="insight-feed" aria-label="Current data source">
       <span class="insight-feed-dot" aria-hidden="true"></span>
-      <div><strong>Recorded MAUS replay</strong><small>Six trials per participant</small></div>
+      <div><strong>Conversational AI</strong><small>Personal check-in or MAUS replay</small></div>
     </div>
   </div>
 
   <div class="insight-workspace">
+    <section class="panel insight-assistant" aria-labelledby="insightAssistantHeading">
+      <div class="insight-card-header insight-chat-header">
+        <div><h3 id="insightAssistantHeading">Workload chat</h3><p class="sub" id="insightContextText">Based on what you share. A wearable is not connected.</p></div>
+        <button class="action" id="insightNewChat" type="button">New chat</button>
+      </div>
+      <div class="insight-chat-controls">
+        <div class="insight-mode" role="group" aria-label="Chat context">
+          <button class="action" type="button" data-insight-mode="personal" aria-pressed="true">My check-in</button>
+          <button class="action" type="button" data-insight-mode="maus" aria-pressed="false">Use MAUS trial</button>
+        </div>
+        <div class="field">
+          <label class="studio-sr" for="insightLanguage">Reply language</label>
+          <select id="insightLanguage"><option value="auto">Auto language</option><option value="bn">বাংলা</option><option value="banglish">Banglish</option><option value="en">English</option></select>
+        </div>
+      </div>
+      <div id="insightChat" class="insight-chat" role="log" aria-label="AI conversation"></div>
+      <p class="sub insight-status" id="insightStatus" role="status"></p>
+      <form id="insightForm" class="insight-form">
+        <label class="studio-sr" for="insightQuestion">Message CogniSense</label>
+        <textarea id="insightQuestion" maxlength="700" rows="2" placeholder="আজকে মাথায় অনেক কাজ… / How should I get started?" required></textarea>
+        <button class="action primary" type="submit" id="insightSend">Send <span aria-hidden="true">↑</span></button>
+      </form>
+      <p class="sub insight-scope">Recent messages are sent to the hosted AI to provide context. Keep identifying and medical information out of this chat.</p>
+    </section>
+
     <section class="panel insight-report" aria-labelledby="reportHeading">
       <div class="insight-card-header">
         <div><h3 id="reportHeading">Participant report</h3><p id="insightRecord" class="sub" aria-live="polite">Choose a participant and trial.</p></div>
@@ -349,25 +374,7 @@ img,svg,canvas{max-width:100%}
       </div>
     </section>
 
-    <section class="panel insight-assistant" aria-labelledby="insightAssistantHeading">
-      <div class="insight-card-header">
-        <div><h3 id="insightAssistantHeading">Research assistant</h3><p class="sub">Ask in English about the selected trial. The report evidence appears as the AI prepares its explanation.</p></div>
-        <span class="studio-tag" id="insightEngine">MAUS assistant</span>
-      </div>
-      <p class="sub insight-status" id="insightStatus" role="status"></p>
-      <div id="insightChat" class="insight-chat" role="log" aria-label="AI conversation" hidden></div>
-      <div class="insight-prompts" aria-label="Suggested questions">
-        <button type="button" class="action" data-insight-prompt="How did NASA-TLX compare to the 0-back baseline?">Compare with 0-back</button>
-        <button type="button" class="action" data-insight-prompt="Did the fusion estimate match the recorded task group?">Explain model estimate</button>
-        <button type="button" class="action" data-insight-prompt="What is one practical way to pace a demanding study session?">Suggest a study break</button>
-      </div>
-      <form id="insightForm" class="insight-form">
-        <label class="studio-sr" for="insightQuestion">Ask about this report</label>
-        <input id="insightQuestion" maxlength="220" placeholder="Ask about this report…" autocomplete="off" required>
-        <button class="action primary" type="submit" id="insightSend" disabled>Ask AI <span aria-hidden="true">↗</span></button>
-      </form>
-      <p class="sub insight-scope">For interpreting research data and discussing study habits. The cohort and model do not support diagnosis, treatment or patient monitoring.</p>
-    </section>
+
   </div>
 
   <section class="panel insight-device" aria-labelledby="insightDeviceHeading">
