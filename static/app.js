@@ -387,6 +387,7 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
     section.classList.toggle('active', active);
     section.hidden = !active;
   }
+  if (page !== 'insights') insightWorkspace.pauseReplay();
   const button = navButtons.find((item) => item.dataset.page === page);
   for (const item of navButtons) {
     item.classList.toggle('active', item === button);
@@ -406,6 +407,10 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
     if (page === 'signals') await showSignalStudio(summary, stillActive);
     if (page === 'cohort') await drawCohort(stillActive);
     if (page === 'models') await drawModels(summary, stillActive);
+    if (page === 'insights') {
+      const evidence = await readEvidence('signal-evidence');
+      if (stillActive()) insightWorkspace.open(evidence, summary.subjects);
+    }
   } catch {
     if (stillActive()) showError('The saved research data could not be loaded.');
   }

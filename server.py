@@ -11,6 +11,10 @@ from src.multimodal_core import ROOT, get_raw_trial, MODALITIES, FS
 HOST = "0.0.0.0"
 PORT = 8501
 STATIC = ROOT / "static"
+AI_ENGINE = ROOT / "node_modules" / "@huggingface" / "transformers" / "dist"
+AI_RUNTIME_FILES = {
+    "transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm",
+}
 DATA = ROOT / "data"
 
 print("[CogniSense] Loading the multimodal research workspace...")
@@ -157,8 +161,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def _static(self, relpath):
         relpath = unquote(relpath).lstrip("/")
-        path = (STATIC / relpath).resolve()
-        if not path.is_relative_to(STATIC.resolve()) or not path.is_file():
+        directory = STATIC
+        if relpath.startswith("ai-engine/") and relpath.removeprefix("ai-engine/") in AI_RUNTIME_FILES:
+            directory = AI_ENGINE
+            relpath = relpath.removeprefix("ai-engine/")
+        path = (directory / relpath).resolve()
+        if not path.is_relative_to(directory.resolve()) or not path.is_file():
             self._send(b"Not found", 404, "text/plain; charset=utf-8"); return
         mime, _ = mimetypes.guess_type(str(path))
         self._send(path.read_bytes(), 200, mime or "application/octet-stream")

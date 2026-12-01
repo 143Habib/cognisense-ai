@@ -5,6 +5,7 @@
     "build": "node scripts/build-vercel.mjs"
   },
   "devDependencies": {
+    "@huggingface/transformers": "3.8.1",
     "csv-parse": "7.0.3"
   }
 }
