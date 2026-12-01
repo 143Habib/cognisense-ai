@@ -65,7 +65,10 @@ function observationFor(row, question) {
     `The held-out fusion estimate ${matched ? 'agreed' : 'disagreed'} with the recorded task group. This compares a machine-learning label with the experimental task label.`;
 
   if (/\b(break|pace|pacing|study habit|study tip|practical)\b|বিরতি|পড়ার|পড়ার/i.test(question)) {
-    return { context: 'Suggest one specific, general study habit for pacing a demanding study session.', tip: true };
+    return {
+      context: 'A useful study-pacing habit should be an action someone can try during the next session.',
+      tip: true,
+    };
   }
   if (/\b(fusion|predict\w*|model|estimate|match|disagree\w*)\b|মডেল/i.test(question)) {
     return { context: fusion, matched };
@@ -87,6 +90,11 @@ function observationFor(row, question) {
 function acceptedAnswer(text, observation) {
   if (text.length < 18 || text.length > 420 || medical.test(text) || speculative.test(text)) return false;
   if (/[0-9]/.test(text.replace(/\b[023]-back\b/gi, ''))) return false;
+  if (observation.tip) {
+    const action = /\b(take|split|divide|pause|schedule|set|start|stop|write|focus|plan|choose|finish|complete)\b/i;
+    const plan = /\b(break|task\w*|chunk\w*|step\w*|tim\w*|block\w*|goal\w*|routine|practice)\b/i;
+    return action.test(text) && plan.test(text);
+  }
   if (observation.direction) {
     const higher = /\b(higher|above|greater|increas\w*|rose)\b/i.test(text);
     const lower = /\b(lower|below|less|decreas\w*|fell)\b/i.test(text);
@@ -134,7 +142,9 @@ async function answerRequest(method, payload) {
     const prompt = observation.tip ?
       `Give one specific study habit for this question: ${question.trim()}` :
       `Explain the observation in one plain sentence. Question: ${question.trim()}`;
-    const retryPrompt = observation.direction ?
+    const retryPrompt = observation.tip ?
+      'Write one direct study tip, starting with Try. Choose a concrete action such as dividing work into smaller steps or pausing after finishing a task.' :
+      observation.direction ?
       'Explain the observation in one plain sentence. Question: How did NASA-TLX compare to the 0-back baseline?' :
       typeof observation.matched === 'boolean' ?
         'Explain the observation in one plain sentence. Question: Did the fusion estimate match the recorded task group?' :
@@ -145,7 +155,12 @@ async function answerRequest(method, payload) {
         { role: 'user', content: `Observation: ${observation.context}\n${task}` },
       ], { max_new_tokens: 48, do_sample: false, repetition_penalty: 1.08 });
       const text = generated.generated_text.at(-1).content.trim();
-      const answer = text.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? '';
+      const sentence = text.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? '';
+      const cleaned = sentence
+        .replace(/\b(NASA-TLX|baseline)\s*\([^()]*\)/gi, '$1')
+        .replace(/^(?:The observation (?:states that|shows that|is that)|Given the prompt,)\s+/i, '')
+        .trim();
+      const answer = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
       if (acceptedAnswer(answer, observation)) return reply({ answer, engine: 'SmolLM2' });
     }
     return reply({ code: 'UNGROUNDED' }, 422);
