@@ -62,7 +62,7 @@ export default async function assistant(request, response) {
     return respond(response, 200, { answer, language: chat.language, mode: chat.mode });
   } catch (error) {
     const code = error?.code === 'BUSY' ? 'BUSY' : 'UNAVAILABLE';
-    if (code !== 'BUSY') console.warn('CogniSense chat unavailable:', error?.message?.slice(0, 180));
-    return respond(response, code === 'BUSY' ? 429 : 503, { code });
+    if (code !== 'BUSY') console.warn('CogniSense chat unavailable:', error?.reason ?? 'reply', error?.cause?.message?.slice(0, 180));
+    return respond(response, code === 'BUSY' ? 429 : 503, { code, reason: error?.reason });
   }
 }

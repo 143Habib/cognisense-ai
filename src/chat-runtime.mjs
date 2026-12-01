@@ -12,6 +12,10 @@ import { bengaliToBanglish, banglishToBengali, banglaLetters, looksBanglish } fr
 let engine;
 let generating = false;
 
+function startupError(reason, cause) {
+  return Object.assign(new Error(`Chat startup failed: ${reason}`, { cause }), { reason });
+}
+
 async function hasSize(path, size) {
   return stat(path).then((entry) => entry.size === size, () => false);
 }
@@ -21,7 +25,7 @@ async function materialize(shard, target, origin) {
   if (await hasSize(path, shard.size)) return;
   if (shard.bundled) {
     const bundled = fileURLToPath(new URL(`../.assistant-model/bundled/${shard.name}`, import.meta.url));
-    if (!(await hasSize(bundled, shard.size))) throw new Error('Bundled chat model shard unavailable');
+    if (!(await hasSize(bundled, shard.size))) throw startupError('bundle');
     await symlink(bundled, path);
     return;
   }
@@ -37,7 +41,7 @@ async function materialize(shard, target, origin) {
         const endpoint = new URL(asset, origin);
         const result = await fetch(endpoint, { signal: deadline });
         if (!result.ok || !result.body || ![end - start, 0].includes(Number(result.headers.get('content-length')))) {
-          throw new Error(`Chat model asset download failed (${result.status})`);
+          throw startupError(`asset-http-${result.status}`);
         }
         await pipeline(Readable.fromWeb(result.body), createWriteStream(temporary, { flags: 'r+', start }));
       });
@@ -45,7 +49,7 @@ async function materialize(shard, target, origin) {
       const failed = settled.find((result) => result.status === 'rejected');
       if (failed) throw failed.reason;
     }
-    if (!(await verifyAsset(temporary, shard))) throw new Error('Chat model shard checksum mismatch');
+    if (!(await verifyAsset(temporary, shard))) throw startupError('asset-checksum');
     await rename(temporary, path);
   } finally {
     await rm(temporary, { force: true });
@@ -66,13 +70,29 @@ async function modelPath() {
 }
 
 async function startEngine() {
-  const path = await modelPath();
-  const llama = await getLlama({
-    gpu: false, build: 'never', skipDownload: true, progressLogs: false, logLevel: 'error', maxThreads: 2,
-  });
-  const loaded = await llama.loadModel({ modelPath: path });
-  const context = await loaded.createContext({ contextSize: 4096, sequences: 1, threads: 2 });
-  return { context, sequence: context.getSequence() };
+  let llama;
+  try {
+    llama = await getLlama({
+      gpu: false, build: 'never', skipDownload: true, progressLogs: false, logLevel: 'error', maxThreads: 2,
+    });
+  } catch (error) {
+    throw startupError('native-runtime', error);
+  }
+  let path;
+  try {
+    path = await modelPath();
+  } catch (error) {
+    if (error.reason) throw error;
+    const deadline = error.name === 'TimeoutError' || error.name === 'AbortError';
+    throw startupError(deadline ? 'asset-timeout' : error.code === 'ENOSPC' ? 'storage' : 'assets', error);
+  }
+  try {
+    const loaded = await llama.loadModel({ modelPath: path });
+    const context = await loaded.createContext({ contextSize: 4096, sequences: 1, threads: 2 });
+    return { context, sequence: context.getSequence() };
+  } catch (error) {
+    throw startupError('model-load', error);
+  }
 }
 
 export async function generateConversation(chat, prompt, recording) {
@@ -93,16 +113,19 @@ export async function generateConversation(chat, prompt, recording) {
       ))]);
     }
     const question = chatText(chat.turns.at(-1).content);
+    const previous = chat.turns.at(-3)?.content;
+    const isBengali = chat.language !== 'en';
+    const prefix = previous && isBengali ? `আগে বলেছিলাম: “${chatText(previous)}”\nএখন আমার প্রশ্ন: ` : '';
     const request = recording ? `${recording}\n\nQuestion: ${question}`
-      : chat.language === 'en' ? question : `${question}\n\nপ্রশ্নের বিষয় ধরে বাংলায় সংক্ষেপে উত্তর দাও।`;
+      : isBengali ? `${prefix}${question}\n\nএই বিষয়টা ধরে বাংলায় সরাসরি উত্তর দাও।` : question;
     const reply = (await session.prompt(request, {
-      maxTokens: 145, temperature: 0.2, topP: 0.85, trimWhitespaceSuffix: true,
+      maxTokens: 145, temperature: 0.12, topP: 0.85, seed: 2026, trimWhitespaceSuffix: true,
       signal: AbortSignal.timeout(27000), stopOnAbortSignal: true,
     })).trim();
     const sentences = [...reply.matchAll(/[.!?।](?=\s|$)/gu)];
     const end = sentences.at(-1)?.index;
     const answer = end > 30 ? reply.slice(0, end + 1) : reply;
-    if (!answer || (chat.language !== 'en' && !banglaLetters.test(answer))) throw new Error('No reply in the selected language');
+    if (!answer || (isBengali && !banglaLetters.test(answer))) throw startupError('reply-language');
     return chat.language === 'banglish' ? bengaliToBanglish(answer) : answer;
   } finally {
     session?.dispose();
