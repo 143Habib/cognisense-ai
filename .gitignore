@@ -22,3 +22,8 @@ data/maus_subset/
 
 # MAUS raw/curated recordings: obtain and use under the dataset provider terms
 data/maus_research_subset.zip
+
+# Hosted dashboard build output
+node_modules/
+dist/
+.vercel/

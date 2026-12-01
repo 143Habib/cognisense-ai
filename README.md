@@ -24,12 +24,12 @@ CogniSense AI is a local-first research application for exploring physiological 
 | Task conditions | 0-back, 2-back, and 3-back |
 | Binary target | 0-back = Low; 2-back + 3-back = Elevated task demand |
 | Validation | Leave-One-Subject-Out (LOSO), 22 outer participant-held-out folds |
-| Interface | Local web dashboard; no cloud account or hosted backend required |
+| Interface | Local research dashboard and static Vercel demo |
 
 ## What you can explore
 
 - **Overview** — dataset scope, sensor coverage, cohort summary, and NASA-TLX context.
-- **Signal Studio** — inspect recorded 20-second waveform windows for a selected participant, trial, and 50-second segment.
+- **Signal Studio** — view a saved fingertip PPG figure, or inspect recorded 20-second waveform windows in the local app with an authorized MAUS archive.
 - **Cohort Map** — explore a three-dimensional PCA projection of the multimodal trial feature space and filter by task or participant.
 - **Model Evidence** — compare modality-level and all-sensor-fusion results using accuracy, balanced accuracy, macro-F1, and ROC-AUC.
 - **Research** — review the processing and evaluation workflow, evidence, and limitations.
@@ -77,6 +77,16 @@ These are internal estimates from a small, single-dataset cohort. Fusion is not 
   <img src="research_figures/loso_confusion_matrix.png" alt="LOSO confusion matrix" width="48%" />
 </p>
 
+## Deploy the dashboard on Vercel
+
+1. Import this GitHub repository into Vercel and select the `main` branch.
+2. Keep the Root Directory at the repository root and select **Other** as the Framework Preset. The checked-in `vercel.json` sets the install command (`npm ci`), build command (`npm run build`), and output directory (`dist`).
+3. Select **Deploy**. The hosted dashboard requires no environment variables or Python server.
+
+The demo serves Overview, Cohort Map, Model Evidence, Research, and a saved fingertip PPG figure in Signal Studio. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
+
+To check the same build locally, run `npm ci` and `npm run build`, then serve `dist` with a static web server.
+
 ## Quick start — Windows
 
 **Requirements:** Windows 10/11, Python 3.11 (recommended) or 3.12, and an internet connection for the first dependency installation.
@@ -94,7 +104,7 @@ Keep the terminal window open while using the dashboard. Press **Ctrl+C** in tha
 
 ```powershell
 py -3.11 -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python server.py
@@ -110,7 +120,7 @@ data/MAUS.zip
 
 - The saved feature tables, predictions, metrics, and research evidence required by the main dashboard are included.
 - Raw MAUS recording archives and the curated subset are not committed to this public repository.
-- **Without `data/MAUS.zip`:** Overview, Cohort Map, Model Evidence, and Research remain available. Signal Studio displays a clear notice because raw waveform inspection requires the original archive.
+- **Without `data/MAUS.zip`:** Overview, Cohort Map, Model Evidence, and Research remain available. Signal Studio displays the saved fingertip PPG figure.
 - **With an authorized `data/MAUS.zip`:** all four raw sensor channels can be inspected in Signal Studio.
 - If you use the optional legacy fingertip-PPG utility in `src/cognisense_core.py`, obtain the curated subset separately and place it at `data/maus_research_subset.zip` under its original terms.
 - Both `data/MAUS.zip` and `data/maus_research_subset.zip` are listed in `.gitignore` so raw recordings are not accidentally redistributed.
@@ -133,9 +143,12 @@ cognisense-ai/
 │   └── multimodal_core.py              # multimodal feature and signal utilities
 ├── static/
 │   ├── index.html                      # responsive dashboard
+│   ├── app.js                          # dashboard interactions and charts
 │   ├── neural-brain.png                # overview brain visual
 │   ├── cognisense-mark.svg              # brand mark
 │   └── plotly.min.js                   # local Plotly.js bundle
+├── scripts/build-vercel.mjs            # static dashboard and evidence build
+├── vercel.json                         # Vercel build configuration
 ├── server.py                           # local HTTP server and JSON API
 ├── build_research_assets.py            # research-asset generation script
 ├── build_data_chunk.py                 # data chunk helper
@@ -157,7 +170,7 @@ cognisense-ai/
 
 ## Network and privacy notes
 
-The application is designed to run locally. The server binds to the host interface so another device on the same trusted private Wi-Fi can optionally open the LAN address printed in the terminal. Do not expose this research server directly to the public internet or an untrusted network. No hosted deployment or live wearable connection is included in this build.
+The application is designed to run locally. The server binds to the host interface so another device on the same trusted private Wi-Fi can optionally open the LAN address printed in the terminal. Do not expose this research server directly to the public internet or an untrusted network. The Vercel demo serves only the saved dashboard assets and evidence. Live wearable acquisition is outside the current scope.
 
 ## Limitations
 

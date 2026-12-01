@@ -1,0 +1,10 @@
+{
+  "name": "cognisense-ai",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs"
+  },
+  "devDependencies": {
+    "csv-parse": "7.0.3"
+  }
+}

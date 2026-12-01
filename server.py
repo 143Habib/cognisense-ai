@@ -123,18 +123,23 @@ class Handler(BaseHTTPRequestHandler):
     def _static(self, relpath):
         relpath = unquote(relpath).lstrip("/")
         path = (STATIC / relpath).resolve()
-        if not str(path).startswith(str(STATIC.resolve())) or not path.is_file():
+        if not path.is_relative_to(STATIC.resolve()) or not path.is_file():
             self._send(b"Not found", 404, "text/plain; charset=utf-8"); return
         mime, _ = mimetypes.guess_type(str(path))
         self._send(path.read_bytes(), 200, mime or "application/octet-stream")
 
     def do_GET(self):
         parsed = urlparse(self.path); path = parsed.path; qs = parse_qs(parsed.query)
+        if path in ("/api/summary.json", "/api/trials.json", "/api/pca.json"):
+            path = path.removesuffix(".json")
         try:
             if path in ("/", "/index.html"):
                 self._send((STATIC / "index.html").read_bytes(), 200, "text/html; charset=utf-8")
             elif path.startswith("/static/"):
                 self._static(path[len("/static/"):])
+            elif path == "/research_figures/sample_fingertip_ppg.png":
+                sample = ROOT / "research_figures" / "sample_fingertip_ppg.png"
+                self._send(sample.read_bytes(), 200, "image/png")
             elif path == "/api/health":
                 self._json({"ok": True, "app": "CogniSense AI", "version": "2.0-multimodal", "raw_dataset_available": (DATA / "MAUS.zip").is_file()})
             elif path == "/api/summary":
@@ -147,9 +152,17 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(clean_records(IMPORTANCE.head(24)))
             elif path == "/api/signal":
                 subject = str(qs.get("subject", [SUBJECTS[0]])[0]).zfill(3)
-                trial = int(qs.get("trial", [1])[0]); window = int(qs.get("window", [1])[0])
+                try:
+                    trial = int(qs.get("trial", [1])[0])
+                    window = int(qs.get("window", [1])[0])
+                except ValueError:
+                    self._json({"error": "Trial and segment must be integers."}, 400)
+                    return
                 if subject not in SUBJECTS:
                     self._json({"error": "Unknown participant."}, 404); return
+                if trial not in range(1, 7) or window not in range(1, 7):
+                    self._json({"error": "Trial and segment must be between 1 and 6."}, 400)
+                    return
                 if not (DATA / "MAUS.zip").is_file():
                     self._json({"error": "The original MAUS.zip archive is not installed. Place an authorized copy at data/MAUS.zip to enable raw waveform inspection."}, 424); return
                 payload = get_raw_trial(subject, trial, window, seconds=20)
