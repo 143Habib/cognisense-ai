@@ -7,8 +7,8 @@
   "functions": {
     "api/assistant.mjs": {
       "maxDuration": 90,
-      "includeFiles": "{data/{maus_multimodal_trial_features.csv,multimodal_loso_predictions.csv,gemma-notice.txt,gemma-terms.md},.assistant-model/bundled/**,node_modules/@node-llama-cpp/linux-x64/**}",
-      "excludeFiles": "{node_modules/@node-llama-cpp/{linux-arm*,linux-x64-cuda*,linux-x64-vulkan}/**,node_modules/node-llama-cpp/llama/**,.assistant-model/{tools,shards}/**,.assistant-model/*.gguf}"
+      "includeFiles": "{data/{maus_multimodal_trial_features.csv,multimodal_loso_predictions.csv,gemma-notice.txt,gemma-terms.md},.assistant-model/bundled/**,node_modules/@node-llama-cpp/linux-x64/**,node_modules/node-llama-cpp/llama/*.json}",
+      "excludeFiles": "{node_modules/@node-llama-cpp/{linux-arm*,linux-x64-cuda*,linux-x64-vulkan}/**,node_modules/node-llama-cpp/llama/gitRelease.bundle,.assistant-model/{tools,shards}/**,.assistant-model/*.gguf}"
     }
   },
   "headers": [
