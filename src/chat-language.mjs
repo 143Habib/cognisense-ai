@@ -24,10 +24,13 @@ const commonOutput = {
   কাজটার: 'kajtar', তারপর: 'tarpor', অন্য: 'onno', যদি: 'jodi', মধ্যে: 'moddhe', কারণ: 'karon',
   ডেডলাইন: 'deadline', মিনিট: 'minute', কুইজ: 'quiz', বাকি: 'baki', করুন: 'korun',
   বুঝলেন: 'bujhlen', বাঁচাবে: 'bachabe', বাঁচবে: 'bachbe', আগেটা: 'ager-ta',
+  বুঝলাম: 'bujhlam', সাধারণত: 'shadharonoto', পরামর্শ: 'poramorsho', করা: 'kora',
+  লাগে: 'lage', বেশি: 'beshi', কম: 'kom', উচিত: 'uchit', লাগতে: 'lagte',
+  দুটো: 'duto', প্রথম: 'prothom', প্রথমে: 'prothome', দুই: 'dui',
 };
 
 export const banglaLetters = /[\u0980-\u09ff]/u;
-const banglishWords = /\b(?:ami|amar|amr|amake|tumi|tmr|tomar|kemon|kamon|ki|keno|kore|korbo|korte|kivabe|kibhabe|kmne|bhai|vai|lagche|lagtese|bujhi|bujhtesi|hobe|ajke|kalke|pore|age|bolo|bolba|mathay|onek|chinta|kaj|eita|oita|naki|theke|niye|parbo|parchi|achi|duta|duita|baki|chape|konta)\b/gi;
+const banglishWords = /\b(?:ami|amar|amr|amake|tumi|tmr|tomar|kemon|kamon|ki|keno|kore|kori|koro|korbo|korte|kivabe|kibhabe|kmne|bhai|vai|lagche|lagtese|bujhi|bujhtesi|hobe|ajke|kalke|pore|age|bolo|bolba|mathay|onek|chinta|kaj|eita|oita|naki|theke|niye|parbo|parchi|achi|duta|duita|baki|chape|konta)\b/gi;
 
 export function looksBanglish(text) {
   return (text.match(banglishWords) ?? []).length >= 2;
@@ -49,7 +52,7 @@ export function bengaliToBanglish(text) {
       let transliterated = Sanscript.t(word, 'bengali', 'itrans')
         .replace(/RRi/g, 'ri').replace(/Ch/g, 'chh')
         .replace(/\^n|~N|~n/g, 'n').replace(/\.[nN]|M/g, 'n')
-        .replace(/sh|Sh/g, 'sh').replace(/Y/g, 'y').replace(/A/g, 'a').replace(/I/g, 'i').replace(/U/g, 'u');
+        .replace(/Sh/g, 'sh').replace(/Y/g, 'y').replace(/v/g, 'b').replace(/A/g, 'a').replace(/I/g, 'i').replace(/U/g, 'u');
       if (/[ক-হড়ঢ়য়ৎ]$/u.test(word)) transliterated = transliterated.replace(/a$/, '');
       return transliterated.toLowerCase();
     })

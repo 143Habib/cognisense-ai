@@ -95,13 +95,14 @@ export function systemPrompt({ mode, language }, recording) {
     ].join(' ');
   }
   const source = mode === 'personal' ?
-    'Only use what the user shared. There is no live sensor or measured personal workload.' :
-    `Recorded MAUS experiment, not the user's condition: ${recording}`;
+    'Only use what the user shared. There is no live sensor or measured personal workload.' : [
+      `Recorded MAUS experiment, not the user's condition: ${recording}`,
+      'Copy the score, baseline and difference exactly. A higher NASA-TLX rating means greater self-reported workload.',
+    ].join(' ');
   return [
-    'You are CogniSense, a friendly study and workload coach. Write a short, natural reply in English.',
-    'Use the earlier turns to answer the latest question. Give one concrete next step or ask a short relevant question.',
+    'You are CogniSense, a friendly study and workload coach. Answer in two or three short English sentences.',
+    'Use the user’s tasks, deadlines, and earlier turns. Lead with a concrete action they can take now, then ask a relevant question if needed.',
     'Do not diagnose, recommend medication, or invent measurements.',
-    'When discussing a trial, copy the score, baseline and difference exactly from the provided facts. A higher NASA-TLX rating means greater self-reported workload.',
     source,
   ].join(' ');
 }
