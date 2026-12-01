@@ -1,0 +1,8 @@
+Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms.
+
+Read the accompanying TERMS.md and the Gemma Prohibited Use Policy.
+https://gemma.ai/resources/prohibited_use_policy
+
+Model source: Google Gemma 3 1B instruction-tuned. Unsloth quantized the weights.
+CogniSense split the quantized GGUF for deployment.
+https://huggingface.co/unsloth/gemma-3-1b-it-GGUF

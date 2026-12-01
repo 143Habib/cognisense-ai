@@ -81,21 +81,21 @@ These are internal estimates from a small, single-dataset cohort. Fusion is not 
 ## Deploy the dashboard on Vercel
 
 1. Import this GitHub repository into Vercel and select the `main` branch.
-2. Keep the Root Directory at the repository root and select **Other** as the Framework Preset. The checked-in `vercel.json` sets the install command (`npm ci --ignore-scripts`), build command (`npm run build`), and output directory (`dist`).
-3. Select **Deploy**. The hosted dashboard needs no Python server. Workload chat uses the Vercel project identity and requires AI Gateway access for the project team.
+2. Keep the Root Directory at the repository root and select **Other** as the Framework Preset. The checked-in `vercel.json` installs dependencies, prepares the pinned chat model, and builds to `dist`.
+3. Select **Deploy**. The hosted dashboard needs no Python server. Workload chat runs inside a Vercel Function and requires no AI Gateway activation or API key.
 
 The demo serves Overview, Signal Studio, Cohort Map, Model Evidence, AI Insights, and Research. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
 
-To preview the dashboard assets locally, run `npm ci --ignore-scripts` and `npm run build`, then serve `dist` with a static web server. Use `vercel dev` with an authorized project identity or `AI_GATEWAY_API_KEY` for the chat endpoint.
+To preview the dashboard assets locally, run `npm ci --ignore-scripts` and `npm run build`, then serve `dist` with a static web server. On x86-64 Linux, run `npm run prepare:assistant` before `vercel dev` to enable the chat endpoint.
 
 ## AI Insights demo
 
 1. Open **AI Insights** and choose **My check-in** to discuss what you are working on. You can type in Bangla, Banglish, or English and let the assistant choose the language, or set a preference.
-2. Follow up in the same chat to keep recent context. **New chat** clears that conversation. Recent messages are sent to the hosted AI provider to answer the current question. Keep identifying and medical information out of the chat.
+2. Follow up in the same chat to keep recent context. **New chat** clears that conversation. Recent messages are processed by the project's Vercel Function. Keep identifying and medical information out of the chat.
 3. Choose **Use MAUS trial** to attach a selected recorded experiment to the conversation. The server looks up the trial and computes the published 0-back comparison from the saved MAUS tables.
 4. Use **Download trial report** to save the selected MAUS trial as a CSV.
 
-The assistant currently uses the [Reflection Beam Free](https://vercel.com/ai-gateway/models/reflection/beam-free) model through Vercel AI Gateway. It checks that the selected model is listed at zero input and output price before invoking it, and the demo limits the request rate on each server instance. If the free model or project authorization is unavailable, the chat shows an error and keeps the typed message.
+The assistant generates replies with Gemma 3 1B. Banglish is rendered phonetically from generated Bengali. The first reply on a new server instance can take longer as the function loads the model. If a request fails, the chat keeps the typed message so it can be retried. [Model terms and attribution](THIRD_PARTY_NOTICES.md#gemma-3)
 
 This tab uses recorded MAUS data to demonstrate the workflow. Connecting a future wearable would require an authenticated device data path, signal-quality checks, and validation on readings from that device. Any patient-facing or clinician-facing workflow would also require appropriate data protection, access controls, and clinical validation before use.
 

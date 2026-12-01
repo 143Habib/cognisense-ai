@@ -1,13 +1,25 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci --ignore-scripts",
+  "installCommand": "npm ci --ignore-scripts && npm run prepare:assistant",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
     "api/assistant.mjs": {
-      "maxDuration": 45,
-      "includeFiles": "data/{maus_multimodal_trial_features.csv,multimodal_loso_predictions.csv}"
+      "maxDuration": 90,
+      "includeFiles": "{data/{maus_multimodal_trial_features.csv,multimodal_loso_predictions.csv,gemma-notice.txt,gemma-terms.md},.assistant-model/bundled/**,node_modules/@node-llama-cpp/linux-x64/**}",
+      "excludeFiles": "{node_modules/@node-llama-cpp/{linux-arm*,linux-x64-cuda*,linux-x64-vulkan}/**,node_modules/node-llama-cpp/llama/**,.assistant-model/{tools,shards}/**,.assistant-model/*.gguf}"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/_chat-model/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }

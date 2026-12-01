@@ -58,12 +58,11 @@ export default async function assistant(request, response) {
     const recording = await selectedRecording(chat);
     if (recording === null) return respond(response, 404, { code: 'TRIAL' });
     if (!takeSlot(request)) return respond(response, 429, { code: 'BUSY' });
-    const answer = await generateConversation(chat, systemPrompt(chat, recording), request);
+    const answer = await generateConversation(chat, systemPrompt(chat, recording), recording);
     return respond(response, 200, { answer, language: chat.language, mode: chat.mode });
   } catch (error) {
-    const known = ['BUSY', 'AUTH_REQUIRED', 'FREE_MODEL_UNAVAILABLE'];
-    const code = known.includes(error?.code) ? error.code : 'UNAVAILABLE';
-    if (code !== 'BUSY') console.warn('CogniSense chat unavailable:', code);
+    const code = error?.code === 'BUSY' ? 'BUSY' : 'UNAVAILABLE';
+    if (code !== 'BUSY') console.warn('CogniSense chat unavailable:', error?.message?.slice(0, 180));
     return respond(response, code === 'BUSY' ? 429 : 503, { code });
   }
 }

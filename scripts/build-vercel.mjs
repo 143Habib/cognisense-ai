@@ -1,4 +1,7 @@
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
+import { modelAssetDirectory, shardParts, shards } from '../src/chat-model.mjs';
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { parse } from 'csv-parse/sync';
 
 const root = new URL('../', import.meta.url);
@@ -100,3 +103,25 @@ await Promise.all([
 ]);
 
 console.log(`Built CogniSense AI for ${endpoints.summary.subjects.length} participants and ${projection.length} trials.`);
+
+const prepared = new URL('.assistant-model/shards/', root);
+const weightsAvailable = (await Promise.all(shards.map(async (shard) =>
+  stat(new URL(shard.name, prepared)).then((file) => file.size === shard.size, () => false)))).every(Boolean);
+
+if (weightsAvailable) {
+  await mkdir(new URL(modelAssetDirectory, output), { recursive: true });
+  for (const shard of shards.filter((item) => !item.bundled)) {
+    for (const part of shardParts(shard)) {
+      await pipeline(
+        createReadStream(new URL(shard.name, prepared), { start: part.start, end: part.end - 1 }),
+        createWriteStream(new URL(part.path, output)),
+      );
+    }
+  }
+  await Promise.all([
+    copyFile(new URL('data/gemma-notice.txt', root), new URL(modelAssetDirectory + 'NOTICE.txt', output)),
+    copyFile(new URL('data/gemma-terms.md', root), new URL(modelAssetDirectory + 'TERMS.md', output)),
+  ]);
+} else if (process.env.VERCEL === '1') {
+  throw new Error('Prepare the pinned chat model before deploying.');
+}

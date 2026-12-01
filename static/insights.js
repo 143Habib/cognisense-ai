@@ -11,13 +11,19 @@ const insightWorkspace = (() => {
   const chat = byId('insightChat');
   const status = byId('insightStatus');
   const modeButtons = [...document.querySelectorAll('[data-insight-mode]')];
-  const conversations = { personal: [], maus: [] };
+  const conversations = new Map();
   let mode = 'personal';
   let evidence;
   let trial = 1;
   let replayTimer;
   let pending;
   let report;
+
+  function currentConversation() {
+    const key = mode === 'maus' && report ? `${report.participant}/${report.trial}` : mode;
+    if (!conversations.has(key)) conversations.set(key, []);
+    return conversations.get(key);
+  }
 
   function fixed(value, digits = 1) {
     return Number.isFinite(value) ? value.toFixed(digits) : null;
@@ -45,7 +51,10 @@ const insightWorkspace = (() => {
     report = { ...current, participant: participant.value, mean, difference };
 
     byId('insightRecord').textContent = `Participant ${participant.value} · Trial ${trial} · ${current.task}`;
-    if (mode === 'maus') showContext();
+    if (mode === 'maus') {
+      showContext();
+      renderChat();
+    }
     showValue('insightNasa', fixed(current.nasa));
     showValue('insightPpg', fixed(current.channels.fppg.metrics[0]), 'bpm');
     showValue('insightEcg', fixed(current.channels.ecg.metrics[0]), 'bpm');
@@ -160,7 +169,7 @@ const insightWorkspace = (() => {
   }
 
   function renderChat() {
-    const turns = conversations[mode];
+    const turns = currentConversation();
     chat.replaceChildren();
     if (!turns.length) {
       const greeting = document.createElement('div');
@@ -192,6 +201,10 @@ const insightWorkspace = (() => {
     send.disabled = Boolean(value);
     byId('insightNewChat').disabled = Boolean(value);
     for (const button of modeButtons) button.disabled = Boolean(value);
+    if (mode === 'maus') {
+      participant.disabled = replay.disabled = Boolean(value);
+      for (const button of timeline.querySelectorAll('button')) button.disabled = Boolean(value);
+    }
   }
 
   async function ask(question) {
@@ -201,12 +214,12 @@ const insightWorkspace = (() => {
       return;
     }
     pauseReplay();
-    const turns = conversations[mode];
+    const turns = currentConversation();
     const message = { role: 'user', content: question };
     turns.push(message);
     renderChat();
     questionInput.value = '';
-    status.textContent = 'CogniSense is thinking…';
+    status.textContent = 'CogniSense is preparing a reply… The first answer can take longer.';
     setPending(true);
     try {
       const response = await fetch('/api/assistant', {
@@ -217,7 +230,7 @@ const insightWorkspace = (() => {
           ...(mode === 'maus' ? { participant: report.participant, trial: report.trial } : {}),
           messages: turns.slice(-9),
         }),
-        signal: AbortSignal.timeout(65000),
+        signal: AbortSignal.timeout(82000),
       });
       const result = await response.json();
       if (!response.ok || typeof result.answer !== 'string' || !result.answer.trim()) {
@@ -233,8 +246,6 @@ const insightWorkspace = (() => {
       questionInput.value = question;
       const errors = {
         BUSY: 'The AI service is busy. Your message is still here.',
-        AUTH_REQUIRED: 'The hosted AI still needs account activation. Your message is still here.',
-        FREE_MODEL_UNAVAILABLE: 'The hosted model is temporarily unavailable. Your message is still here.',
       };
       status.textContent = errors[error.message] || 'The AI could not answer right now. Your message is still here. Try again.';
 
@@ -253,7 +264,7 @@ const insightWorkspace = (() => {
   }
 
   byId('insightNewChat').addEventListener('click', () => {
-    conversations[mode].length = 0;
+    currentConversation().length = 0;
     status.textContent = '';
     questionInput.value = '';
     renderChat();

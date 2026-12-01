@@ -1,16 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { parse } from 'csv-parse/sync';
+import { banglaLetters, looksBanglish } from './chat-language.mjs';
 
 const root = new URL('../data/', import.meta.url);
-const bangla = /[\u0980-\u09ff]/u;
-const romanBangla = /\b(?:ami|amar|amr|amake|tumi|tmr|tomar|kemon|kamon|ki|keno|kore|korbo|korte|kivabe|kibhabe|kmne|bhai|vai|lagche|lagtese|bujhi|bujhtesi|hobe|ajke|kalke|pore|age|bolo|bolba|mathay|onek|chinta|kaj|eita|oita|naki|theke|niye|parbo|parchi|achi)\b/gi;
 let dataset;
 
 function detectedLanguage(messages, preference) {
   if (preference !== 'auto') return preference;
   for (const { content } of messages.filter((message) => message.role === 'user').reverse()) {
-    if (bangla.test(content)) return 'bn';
-    if ((content.match(romanBangla) ?? []).length >= 2) return 'banglish';
+    if (banglaLetters.test(content)) return 'bn';
+    if (looksBanglish(content)) return 'banglish';
     if (content.split(/\s+/).length > 4) return 'en';
   }
   return 'en';
@@ -69,30 +68,39 @@ export async function selectedRecording({ mode, participant, trial }) {
   const ratings = features.filter((item) => item.subject === participant && item.task_condition === '0-back' &&
     item.nasa_tlx !== '' && Number.isFinite(Number(item.nasa_tlx))).map((item) => Number(item.nasa_tlx));
   const average = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null;
+  const score = row.nasa_tlx === '' ? NaN : Number(row.nasa_tlx);
+  const difference = average === null ? NaN : score - average;
+  const comparison = !Number.isFinite(difference) ? 'Comparison unavailable.'
+    : difference === 0 ? 'The score equals the baseline.'
+    : `The score is ${number(Math.abs(difference))} points ${difference > 0 ? 'higher' : 'lower'} than the baseline.`;
   return [
     `MAUS research participant ${participant}, trial ${trial}. Task: ${row.task_condition}.`,
-    `Adjusted self-reported NASA-TLX: ${number(row.nasa_tlx)}. Same participant's 0-back mean: ${number(average)}.`,
+    `Adjusted self-reported NASA-TLX score: ${number(score)}. The baseline (same participant's mean in 0-back) is ${number(average)}. ${comparison}`,
     `Mean ECG: ${number(row.ecg_hr_mean_bpm_mean)} bpm. Mean fingertip PPG: ${number(row.fppg_hr_mean_bpm_mean)} bpm. EDA tonic level: ${number(row.gsr_tonic_mean_mean, 3)} native units.`,
     `Experimental task group: ${row.group}. Held-out fusion estimate: ${estimates.get(key) ?? 'unavailable'}.`,
   ].join(' ');
 }
 
-const languageInstruction = {
-  bn: 'Reply in natural conversational বাংলা. Address the user as তুমি. Use Bengali script except for names or technical labels.',
-  banglish: 'Reply in natural Banglish, meaning conversational Bengali written using Latin letters. Bengali words like tumi, koro, bujhte and chao are appropriate. Use Latin letters.',
-  en: 'Reply in natural conversational English.',
-};
-
 export function systemPrompt({ mode, language }, recording) {
+  if (language !== 'en') {
+    const source = mode === 'personal'
+      ? 'কোনো লাইভ সেন্সর নেই। ব্যবহারকারী যা বলেছে সেটুকু ধরো। নিজের থেকে চাপের স্কোর বলবে না।'
+      : `এটা MAUS গবেষণার একটি রেকর্ডিং, ব্যবহারকারীর নিজের তথ্য নয়। রেকর্ডিংয়ের তথ্য: ${recording}`;
+    return [
+      'You are CogniSense, a friendly study and workload coach. Reply in conversational Bengali (বাংলা).',
+      'Think about the exact subject, time or task mentioned. Directly answer the latest question. Give one specific task the student can do now. Use earlier turns when relevant.',
+      'Suggest one small activity about the subject in the question. Use two or three short Bengali sentences. No greeting, diagnosis, or medicine advice.',
+      source,
+    ].join(' ');
+  }
   const source = mode === 'personal' ?
-    'Personal check-in. You have only what the user shared in chat. There is no live wearable or personal measurement. Do not make up a score or state their workload as a measurement.' :
-    `Recorded MAUS experiment. This is someone else's sample trial, not the user's condition. Use only these facts for any discussion of the recording: ${recording}`;
+    'Only use what the user shared. There is no live sensor or measured personal workload.' :
+    `Recorded MAUS experiment, not the user's condition: ${recording}`;
   return [
-    'You are CogniSense, a friendly coach for study, everyday workload, and getting started on tasks.',
-    languageInstruction[language],
-    'Answer the latest message and use earlier turns to keep context. Do not echo the question. Keep it short: about two to four sentences.',
-    'When the person feels overloaded, acknowledge what they said and suggest a practical first step that fits their task or ask one clear follow-up question.',
-    'Never diagnose, claim to know a mental or medical condition, or recommend medication. When the data is insufficient, say so.',
+    'You are CogniSense, a friendly study and workload coach. Write a short, natural reply in English.',
+    'Use the earlier turns to answer the latest question. Give one concrete next step or ask a short relevant question.',
+    'Do not diagnose, recommend medication, or invent measurements.',
+    'When discussing a trial, copy the score, baseline and difference exactly from the provided facts. A higher NASA-TLX rating means greater self-reported workload.',
     source,
-  ].join('\n');
+  ].join(' ');
 }
