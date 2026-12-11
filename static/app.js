@@ -127,23 +127,6 @@ async function showPlot(id, traces, layout, stillActive) {
   }
 }
 
-function drawOverview(summary, stillActive) {
-  const values = summary.nasa_by_task;
-  byId('nasaValues').textContent = values.map(({ task, mean }) => `${task} ${format(mean)}`).join(' · ') +
-    ' · Mean scores, with standard deviation shown above.';
-  return showPlot('nasaChart', [{
-    x: values.map(({ task }) => task),
-    y: values.map(({ mean }) => mean),
-    type: 'bar',
-    marker: { color: taskColors },
-    error_y: { type: 'data', array: values.map(({ std }) => std), visible: true },
-    hovertemplate: '%{x}<br>Mean adjusted score %{y:.1f}<extra></extra>',
-  }], {
-    ...chartLayout, xaxis: { ...axis, type: 'category' },
-    yaxis: { ...axis, type: 'linear', title: { text: 'Adjusted NASA-TLX' } }, showlegend: false,
-  }, stillActive);
-}
-
 function drawModelInspection(models, reference) {
   const select = byId('matrixModel');
   if (!select.options.length) {
@@ -298,7 +281,8 @@ function fillParticipants(summary) {
 
 async function showSignalStudio(summary, stillActive) {
   const raw = summary.raw_dataset_available;
-  byId('signalMode').textContent = raw ? 'RECORDED MAUS WAVEFORMS' : '';
+  byId('signalMode').textContent = raw ? 'Inspect 20-second recordings by participant, trial, and sensor.' :
+    'Compare recorded MAUS trial measurements by participant and sensor.';
   byId('signalHosted').hidden = true;
   byId('signalLive').hidden = !raw;
   if (raw) {
@@ -364,7 +348,8 @@ async function loadSignal() {
 }
 
 function routeFromHash() {
-  return navButtons.find((button) => '#' + button.dataset.page === location.hash)?.dataset.page || 'overview';
+  const [page] = location.hash.slice(1).split('/');
+  return navButtons.some((button) => button.dataset.page === page) ? page : 'overview';
 }
 
 function showError(message) {
@@ -379,7 +364,6 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
   const stillActive = () => pageVersion === version;
   if (page !== 'signals') {
     signalRequest?.abort();
-    signalStudio.pause();
   }
   byId('workspaceError').hidden = true;
   for (const section of sections) {
@@ -389,6 +373,8 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
   }
   if (page !== 'insights') insightWorkspace.pauseReplay();
   const button = navButtons.find((item) => item.dataset.page === page);
+  document.title = page === 'overview' ? 'CogniSense AI — Workload and Physiology' :
+    `${byId(`p-${page}`).querySelector('h1').textContent} | CogniSense AI`;
   for (const item of navButtons) {
     item.classList.toggle('active', item === button);
     if (item === button) item.setAttribute('aria-current', 'page');
@@ -398,17 +384,21 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
   if (focus) byId(`p-${page}`).focus({ preventScroll: true });
 
   try {
-    if (page === 'datasets') {
-      byId('studyLoading').hidden = !byId('studyContent').hidden;
-      const studies = await readEvidence('study-summaries');
-      if (stillActive()) datasetExplorer.open(studies);
-      return;
+    const needsStudies = page === 'overview' || page === 'datasets';
+    if (needsStudies) {
+      const status = byId(page === 'overview' ? 'overviewLoading' : 'studyLoading');
+      const populated = page === 'overview' ? byId('overviewStudies').children.length : !byId('studyContent').hidden;
+      status.hidden = Boolean(populated);
     }
-    const summary = await readEvidence('summary');
+    const [summary, studies, signalEvidence] = await Promise.all([
+      readEvidence('summary'), needsStudies ? readEvidence('study-summaries') : undefined,
+      needsStudies ? readEvidence('signal-evidence') : undefined,
+    ]);
+    if (!stillActive()) return;
     byId('sessionLabel').textContent = summary.hosted ? 'Research demo' : 'Local workspace';
     fillParticipants(summary);
-    if (!stillActive()) return;
-    if (page === 'overview') await drawOverview(summary, stillActive);
+    if (page === 'overview') datasetExplorer.overview(summary, studies, signalEvidence);
+    if (page === 'datasets') datasetExplorer.open(summary, studies, signalEvidence, location.hash.split('/')[1]);
     if (page === 'signals') await showSignalStudio(summary, stillActive);
     if (page === 'cohort') await drawCohort(stillActive);
     if (page === 'models') await drawModels(summary, stillActive);
@@ -418,6 +408,7 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
     }
   } catch {
     if (stillActive()) {
+      byId('overviewLoading').hidden = true;
       byId('studyLoading').hidden = true;
       showError('Could not load the data.');
     }
@@ -435,7 +426,7 @@ navButtons.forEach((button) => button.addEventListener('click', (event) => {
 }));
 window.addEventListener('hashchange', () => {
   const page = routeFromHash();
-  if (currentPage !== page) openPage(page, { scroll: true });
+  if (currentPage !== page || page === 'datasets') openPage(page, { scroll: true });
 });
 byId('retry').addEventListener('click', () => openPage(currentPage));
 document.querySelector('.skip-link').addEventListener('click', (event) => {

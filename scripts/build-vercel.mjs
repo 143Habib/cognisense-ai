@@ -64,8 +64,9 @@ const endpoints = {
     hosted: true,
     raw_dataset_available: false,
     subjects: [...new Set(projection.map(({ subject }) => subject))].sort(),
-    nasa_by_task: nasa.map(({ task_n, mean, std }) => ({
+    nasa_by_task: nasa.map(({ task_n, count, mean, std }) => ({
       task: `${task_n}-back`,
+      count: Number(count),
       mean: numberOrNull(mean),
       std: numberOrNull(std),
     })),
@@ -84,6 +85,7 @@ const endpoints = {
 // Publish only the dashboard, its referenced assets, and data used by the views.
 const assets = [
   ['static/index.html', 'index.html'],
+  ['static/site.css', 'static/site.css'],
   ['static/app.js', 'static/app.js'],
   ['static/signal-studio.js', 'static/signal-studio.js'],
   ['static/studio.css', 'static/studio.css'],
@@ -94,11 +96,10 @@ const assets = [
   ['static/cognisense-mark.svg', 'static/cognisense-mark.svg'],
   ['static/neural-brain.png', 'static/neural-brain.png'],
   ['static/plotly.min.js', 'static/plotly.min.js'],
-  ['research_figures/sample_fingertip_ppg.png', 'research_figures/sample_fingertip_ppg.png'],
 ];
 
 await rm(output, { recursive: true, force: true });
-await Promise.all(['api/', 'static/', 'research_figures/'].map((path) => mkdir(new URL(path, output), { recursive: true })));
+await Promise.all(['api/', 'static/'].map((path) => mkdir(new URL(path, output), { recursive: true })));
 await Promise.all([
   ...assets.map(([source, target]) => copyFile(new URL(source, root), new URL(target, output))),
   ...Object.entries(endpoints).map(([route, payload]) => writeFile(

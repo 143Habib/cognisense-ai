@@ -28,9 +28,9 @@ CogniSense AI is a local-first research application for exploring physiological 
 
 ## What you can explore
 
-- **Overview** — the MAUS cohort and self-reported workload by N-back condition.
-- **Datasets** — interactive condition summaries for separately recorded CLAS cognitive tasks and WESAD stress and affect conditions.
-- **Signal Studio** — play and scrub clearly labelled simulations for all four sensor channels, inspect saved trial-level MAUS measurements, and view a recorded fingertip PPG figure. An authorized MAUS archive enables recorded 20-second waveform windows in the local app.
+- **Overview** — MAUS, CLAS, and WESAD results alongside participant and observation counts. Choose a measurement within each study.
+- **Datasets** — condition summaries for MAUS memory tasks, CLAS cognitive tasks, and WESAD stress and affect conditions.
+- **Signal Studio** — compare the recorded measurements from all six MAUS trials by participant and sensor. An authorized MAUS archive enables interactive 20-second waveform segments in the local app.
 - **Cohort Map** — explore a three-dimensional PCA projection of the multimodal trial feature space and filter by task or participant.
 - **Model Evidence** — compare modality-level and all-sensor-fusion results, switch between their confusion matrices, and inspect the separately evaluated fingertip-PPG reference baseline.
 - **AI Insights** — have a multi-turn workload conversation in Bengali, Banglish, or English. You can also replay MAUS trials and download a report.
@@ -81,7 +81,7 @@ These are internal estimates from a small, single-dataset cohort. Fusion is not 
 
 ## CLAS and WESAD study summaries
 
-The [Datasets view](https://cognisense-ai-nine.vercel.app/#datasets) compares median and interquartile range for pulse or heart rate, interval variability, and tonic skin conductance. Each participant contributes one median per condition. CLAS covers baseline, math, IQ/logic, and Stroop, while WESAD covers baseline, induced stress, and amusement. The dashboard uses study-specific labels and MAUS remains the source of the deployed model validation and trial chat.
+The [Datasets view](https://cognisense-ai-nine.vercel.app/#datasets) joins the MAUS mean and standard deviation with study-specific medians and interquartile ranges for CLAS and WESAD. CLAS and WESAD show pulse or heart rate, interval variability, and tonic skin conductance. Each participant contributes one median per condition. CLAS covers baseline, math, IQ/logic, and Stroop, while WESAD covers baseline, induced stress, and amusement. The dashboard uses study-specific labels and MAUS remains the source of the deployed model validation and trial chat.
 
 The deployed asset contains cohort statistics. The source feature exports and individual records are kept outside the repository. [Dataset attribution and reproducibility](data/README.md)
 
@@ -139,7 +139,7 @@ data/MAUS.zip
 
 - The saved feature tables, predictions, metrics, and research evidence required by the main dashboard are included.
 - Raw MAUS recording archives and the curated subset are not committed to this public repository.
-- **Without `data/MAUS.zip`:** Signal Studio provides simulated playback, saved trial metrics and the recorded fingertip PPG figure. The other workspace views use saved research evidence.
+- **Without `data/MAUS.zip`:** Signal Studio displays interactive charts based on saved trial measurements. The other workspace views use saved research evidence.
 - **With an authorized `data/MAUS.zip`:** all four raw sensor channels can be inspected in Signal Studio.
 - If you use the optional legacy fingertip-PPG utility in `src/cognisense_core.py`, obtain the curated subset separately and place it at `data/maus_research_subset.zip` under its original terms.
 - Both `data/MAUS.zip` and `data/maus_research_subset.zip` are listed in `.gitignore` so raw recordings are not accidentally redistributed.

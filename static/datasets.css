@@ -5,21 +5,13 @@
   gap: 18px;
   margin: 0 0 22px;
 }
-.dataset-heading h1 {
-  margin: 0;
-  font: 400 clamp(34px, 4vw, 55px)/1.05 Georgia, serif;
-  letter-spacing: -.035em;
-}
-.dataset-heading p {
-  margin: 8px 0 0;
-}
-.dataset-heading a, .study-source {
+.study-source {
   color: var(--lime);
   text-underline-offset: .2em;
 }
 .study-select {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   padding: 0;
   margin: 0 0 18px;
@@ -89,6 +81,7 @@
   align-items: center;
   gap: 7px;
 }
+.study-legend b { font-weight: 400; }
 .study-legend i {
   display: inline-block;
   width: 7px;
@@ -162,7 +155,9 @@
 }
 @media (max-width: 480px) {
   .dataset-heading { flex-wrap: wrap; align-items: start; gap: 8px; }
-  .study-option { padding: 10px; gap: 8px; }
+  .study-select { gap: 6px; }
+  .study-option { padding: 8px 7px; gap: 5px; align-items: start; }
+  .study-option input { margin-top: 4px; }
   .study-option small { font-size: 11px; }
   .study-row { grid-template-columns: 1fr 1fr; gap: 8px; }
   .study-track { grid-column: 1 / -1; grid-row: 2; }

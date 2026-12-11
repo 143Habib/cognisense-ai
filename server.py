@@ -172,9 +172,6 @@ class Handler(BaseHTTPRequestHandler):
                 self._send((STATIC / "index.html").read_bytes(), 200, "text/html; charset=utf-8")
             elif path.startswith("/static/"):
                 self._static(path[len("/static/"):])
-            elif path == "/research_figures/sample_fingertip_ppg.png":
-                sample = ROOT / "research_figures" / "sample_fingertip_ppg.png"
-                self._send(sample.read_bytes(), 200, "image/png")
             elif path == "/api/health":
                 self._json({"ok": True, "app": "CogniSense AI", "version": "2.0-multimodal", "raw_dataset_available": (DATA / "MAUS.zip").is_file()})
             elif path == "/api/summary":
