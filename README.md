@@ -28,7 +28,8 @@ CogniSense AI is a local-first research application for exploring physiological 
 
 ## What you can explore
 
-- **Overview** — dataset scope, sensor coverage, cohort summary, and NASA-TLX context.
+- **Overview** — the MAUS cohort and self-reported workload by N-back condition.
+- **Datasets** — interactive condition summaries for separately recorded CLAS cognitive tasks and WESAD stress and affect conditions.
 - **Signal Studio** — play and scrub clearly labelled simulations for all four sensor channels, inspect saved trial-level MAUS measurements, and view a recorded fingertip PPG figure. An authorized MAUS archive enables recorded 20-second waveform windows in the local app.
 - **Cohort Map** — explore a three-dimensional PCA projection of the multimodal trial feature space and filter by task or participant.
 - **Model Evidence** — compare modality-level and all-sensor-fusion results, switch between their confusion matrices, and inspect the separately evaluated fingertip-PPG reference baseline.
@@ -78,13 +79,19 @@ These are internal estimates from a small, single-dataset cohort. Fusion is not 
   <img src="research_figures/loso_confusion_matrix.png" alt="LOSO confusion matrix" width="48%" />
 </p>
 
+## CLAS and WESAD study summaries
+
+The [Datasets view](https://cognisense-ai-nine.vercel.app/#datasets) compares median and interquartile range for pulse or heart rate, interval variability, and tonic skin conductance. Each participant contributes one median per condition. CLAS covers baseline, math, IQ/logic, and Stroop, while WESAD covers baseline, induced stress, and amusement. The dashboard uses study-specific labels and MAUS remains the source of the deployed model validation and trial chat.
+
+The deployed asset contains cohort statistics. The source feature exports and individual records are kept outside the repository. [Dataset attribution and reproducibility](data/README.md)
+
 ## Deploy the dashboard on Vercel
 
 1. Import this GitHub repository into Vercel and select the `main` branch.
 2. Keep the Root Directory at the repository root and select **Other** as the Framework Preset. The checked-in `vercel.json` installs dependencies, prepares the pinned chat model, and builds to `dist`.
 3. Select **Deploy**. The hosted dashboard needs no Python server. Workload chat runs inside a Vercel Function and requires no AI Gateway activation or API key.
 
-The demo serves Overview, Signal Studio, Cohort Map, Model Evidence, AI Insights, and Research. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
+The demo serves Overview, Signal Studio, Datasets, Cohort Map, Model Evidence, AI Insights, and Research. It builds the charts and trial register from the repository’s saved evidence. The build publishes only the dashboard, the assets it references, and the data required for these views. Interactive waveform inspection runs locally with the authorized dataset.
 
 To preview the dashboard assets locally, run `npm ci --ignore-scripts` and `npm run build`, then serve `dist` with a static web server. On x86-64 Linux, run `npm run prepare:assistant` before `vercel dev` to enable the chat endpoint.
 

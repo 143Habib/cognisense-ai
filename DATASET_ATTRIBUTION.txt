@@ -8,3 +8,15 @@ This repository contains derived feature tables, evaluation outputs, and researc
 To enable raw ECG, fingertip PPG, wrist PPG, and GSR/EDA waveform inspection, obtain the original dataset through its official IEEE DataPort record and follow the dataset-specific access and reuse terms. Place an authorized local copy at data/MAUS.zip. Do not commit or redistribute the dataset archives unless the provider's terms explicitly permit it.
 
 Please cite the original MAUS dataset and observe its access and reuse terms in any poster, report, demonstration, or publication.
+
+CLAS AND WESAD DATASET ATTRIBUTION
+
+CLAS: A Database for Cognitive Load, Affect and Stress Recognition, Valentina Markova, v1.
+Mendeley Data: https://doi.org/10.17632/8hm59ryzb8.1
+Dataset paper: Valentina Markova, Todor Ganchev, and Kalin Kalinkov, https://doi.org/10.1109/BIA48344.2019.8967457
+
+WESAD: Wearable Stress and Affect Detection, Philip Schmidt and Attila Reiss, 2018.
+UCI Machine Learning Repository: https://doi.org/10.24432/C57K5T
+
+Both dataset records specify CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CogniSense publishes modified, cohort-level summaries derived from quality-screened feature windows. See data/README.md for the transformations and scope.

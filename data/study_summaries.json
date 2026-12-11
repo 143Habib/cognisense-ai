@@ -1,0 +1,242 @@
+[
+  {
+    "id": "clas",
+    "name": "CLAS",
+    "protocol": "Cognitive tasks",
+    "description": "Physiological responses at baseline and during timed cognitive tasks.",
+    "source": "https://doi.org/10.17632/8hm59ryzb8.1",
+    "participants": 59,
+    "windows": 1355,
+    "totalWindows": 4154,
+    "metrics": [
+      {
+        "id": "rate",
+        "label": "PPG pulse rate",
+        "unit": "bpm"
+      },
+      {
+        "id": "rmssd",
+        "label": "Pulse interval variability (RMSSD)",
+        "unit": "ms"
+      },
+      {
+        "id": "eda",
+        "label": "Tonic skin conductance",
+        "unit": ""
+      }
+    ],
+    "conditions": [
+      {
+        "label": "Baseline",
+        "values": {
+          "rate": {
+            "median": 86.392,
+            "q1": 80.679,
+            "q3": 94.601,
+            "participants": 59,
+            "windows": 117
+          },
+          "rmssd": {
+            "median": 53.581,
+            "q1": 37.61,
+            "q3": 62.027,
+            "participants": 59,
+            "windows": 117
+          },
+          "eda": {
+            "median": 6.24,
+            "q1": 3.609,
+            "q3": 11.824,
+            "participants": 59,
+            "windows": 117
+          }
+        }
+      },
+      {
+        "label": "Math",
+        "values": {
+          "rate": {
+            "median": 84.617,
+            "q1": 78.613,
+            "q3": 95.618,
+            "participants": 59,
+            "windows": 295
+          },
+          "rmssd": {
+            "median": 52.236,
+            "q1": 36.151,
+            "q3": 64.391,
+            "participants": 59,
+            "windows": 295
+          },
+          "eda": {
+            "median": 6.076,
+            "q1": 3.855,
+            "q3": 11.609,
+            "participants": 59,
+            "windows": 295
+          }
+        }
+      },
+      {
+        "label": "Logic",
+        "values": {
+          "rate": {
+            "median": 80.71,
+            "q1": 74.612,
+            "q3": 88.526,
+            "participants": 59,
+            "windows": 590
+          },
+          "rmssd": {
+            "median": 49.507,
+            "q1": 35.668,
+            "q3": 63.438,
+            "participants": 59,
+            "windows": 590
+          },
+          "eda": {
+            "median": 5.641,
+            "q1": 2.325,
+            "q3": 9.579,
+            "participants": 59,
+            "windows": 581
+          }
+        }
+      },
+      {
+        "label": "Stroop",
+        "values": {
+          "rate": {
+            "median": 81.254,
+            "q1": 74.911,
+            "q3": 89.77,
+            "participants": 59,
+            "windows": 353
+          },
+          "rmssd": {
+            "median": 51.198,
+            "q1": 38.877,
+            "q3": 64.508,
+            "participants": 59,
+            "windows": 353
+          },
+          "eda": {
+            "median": 5.879,
+            "q1": 2.661,
+            "q3": 12.083,
+            "participants": 59,
+            "windows": 353
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "wesad",
+    "name": "WESAD",
+    "protocol": "Stress and affect",
+    "description": "Physiological responses during baseline, induced stress, and amusement.",
+    "source": "https://doi.org/10.24432/C57K5T",
+    "participants": 15,
+    "windows": 1087,
+    "totalWindows": 1473,
+    "metrics": [
+      {
+        "id": "rate",
+        "label": "ECG heart rate",
+        "unit": "bpm"
+      },
+      {
+        "id": "rmssd",
+        "label": "Heart rate variability (RMSSD)",
+        "unit": "ms"
+      },
+      {
+        "id": "eda",
+        "label": "Tonic skin conductance",
+        "unit": ""
+      }
+    ],
+    "conditions": [
+      {
+        "label": "Baseline",
+        "values": {
+          "rate": {
+            "median": 71.987,
+            "q1": 65.321,
+            "q3": 74.774,
+            "participants": 15,
+            "windows": 581
+          },
+          "rmssd": {
+            "median": 45.802,
+            "q1": 31.106,
+            "q3": 57.966,
+            "participants": 15,
+            "windows": 581
+          },
+          "eda": {
+            "median": 0.401,
+            "q1": 0.282,
+            "q3": 1.161,
+            "participants": 15,
+            "windows": 581
+          }
+        }
+      },
+      {
+        "label": "Stress",
+        "values": {
+          "rate": {
+            "median": 90.082,
+            "q1": 81.487,
+            "q3": 109.433,
+            "participants": 15,
+            "windows": 326
+          },
+          "rmssd": {
+            "median": 29.321,
+            "q1": 15.97,
+            "q3": 37.401,
+            "participants": 15,
+            "windows": 326
+          },
+          "eda": {
+            "median": 2.427,
+            "q1": 1.074,
+            "q3": 3.344,
+            "participants": 15,
+            "windows": 326
+          }
+        }
+      },
+      {
+        "label": "Amusement",
+        "values": {
+          "rate": {
+            "median": 72.729,
+            "q1": 65.913,
+            "q3": 80.274,
+            "participants": 15,
+            "windows": 180
+          },
+          "rmssd": {
+            "median": 47.802,
+            "q1": 26.085,
+            "q3": 56.401,
+            "participants": 15,
+            "windows": 180
+          },
+          "eda": {
+            "median": 0.446,
+            "q1": 0.355,
+            "q3": 1.644,
+            "participants": 15,
+            "windows": 180
+          }
+        }
+      }
+    ]
+  }
+]

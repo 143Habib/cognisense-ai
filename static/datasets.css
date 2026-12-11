@@ -1,0 +1,169 @@
+.dataset-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 18px;
+  margin: 0 0 22px;
+}
+.dataset-heading h1 {
+  margin: 0;
+  font: 400 clamp(34px, 4vw, 55px)/1.05 Georgia, serif;
+  letter-spacing: -.035em;
+}
+.dataset-heading p {
+  margin: 8px 0 0;
+}
+.dataset-heading a, .study-source {
+  color: var(--lime);
+  text-underline-offset: .2em;
+}
+.study-select {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0 0 18px;
+  border: 0;
+}
+.study-option {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.study-option:has(:checked) {
+  background: var(--panel2);
+  border-color: var(--lime);
+}
+.study-option:has(:focus-visible) {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.study-option input {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--lime);
+}
+.study-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.study-option strong { color: var(--ink); }
+.study-option small { color: var(--muted); }
+.study-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(215px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.study-chart, .study-details { padding: clamp(15px, 2.3vw, 24px); }
+.study-chart h2, .study-details h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.study-chart h2 { margin-bottom: 12px; }
+.study-chart .field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 330px;
+}
+.study-chart select { width: 100%; }
+.study-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 16px;
+  margin: 15px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.study-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.study-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--lime);
+  border-radius: 50%;
+}
+.study-legend span:last-child i {
+  width: 17px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+.study-plot { list-style: none; padding: 0; margin: 0; }
+.study-row {
+  display: grid;
+  grid-template-columns: minmax(112px, 1fr) minmax(40px, 1.45fr) minmax(86px, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.study-row-label, .study-figures { display: grid; gap: 3px; }
+.study-row strong { font-size: 14px; line-height: 1.35; }
+.study-row small { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.study-figures { text-align: right; font-variant-numeric: tabular-nums; }
+.study-track {
+  position: relative;
+  height: 16px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.study-range, .study-point {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 10px;
+}
+.study-range { height: 4px; min-width: 1px; background: var(--blue); }
+.study-point {
+  height: 10px;
+  width: 10px;
+  background: var(--lime);
+  transform: translate(-50%, -50%);
+}
+.study-method { margin: 13px 0 0; color: var(--muted); font-size: 12px; }
+.study-details p { margin: 8px 0 14px; }
+.study-facts {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 14px;
+}
+.study-facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.study-facts dt { color: var(--muted); font-size: 13px; }
+.study-facts dd { margin: 0; font-size: 19px; font-variant-numeric: tabular-nums; }
+.study-details .study-source { display: inline-block; padding: 6px 0; font-size: 13px; }
+.study-details details {
+  margin-top: 8px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+.study-details summary { cursor: pointer; font-size: 13px; color: var(--ink); }
+.study-details details p { margin-bottom: 0; }
+@media (max-width: 1000px) {
+  .study-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .dataset-heading { flex-wrap: wrap; align-items: start; gap: 8px; }
+  .study-option { padding: 10px; gap: 8px; }
+  .study-option small { font-size: 11px; }
+  .study-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .study-track { grid-column: 1 / -1; grid-row: 2; }
+}

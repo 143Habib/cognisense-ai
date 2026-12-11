@@ -185,6 +185,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(clean_records(PCA))
             elif path == "/api/signal-evidence.json":
                 self._json(signal_studio_evidence())
+            elif path == "/api/study-summaries.json":
+                self._send((DATA / "study_summaries.json").read_bytes(), 200, "application/json; charset=utf-8")
             elif path == "/api/importance":
                 self._json(clean_records(IMPORTANCE.head(24)))
             elif path == "/api/signal":

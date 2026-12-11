@@ -130,7 +130,7 @@ async function showPlot(id, traces, layout, stillActive) {
 function drawOverview(summary, stillActive) {
   const values = summary.nasa_by_task;
   byId('nasaValues').textContent = values.map(({ task, mean }) => `${task} ${format(mean)}`).join(' · ') +
-    ' (mean adjusted scores, with standard deviation shown on the chart)';
+    ' · Mean scores, with standard deviation shown above.';
   return showPlot('nasaChart', [{
     x: values.map(({ task }) => task),
     y: values.map(({ mean }) => mean),
@@ -394,13 +394,18 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
     if (item === button) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
-  byId('crumb').textContent = button.textContent.slice(1);
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   if (focus) byId(`p-${page}`).focus({ preventScroll: true });
 
   try {
+    if (page === 'datasets') {
+      byId('studyLoading').hidden = !byId('studyContent').hidden;
+      const studies = await readEvidence('study-summaries');
+      if (stillActive()) datasetExplorer.open(studies);
+      return;
+    }
     const summary = await readEvidence('summary');
-    byId('sessionLabel').textContent = summary.hosted ? 'Hosted research demo' : 'Local research session';
+    byId('sessionLabel').textContent = summary.hosted ? 'Research demo' : 'Local workspace';
     fillParticipants(summary);
     if (!stillActive()) return;
     if (page === 'overview') await drawOverview(summary, stillActive);
@@ -412,7 +417,10 @@ async function openPage(page, { focus = false, scroll = false } = {}) {
       if (stillActive()) insightWorkspace.open(evidence, summary.subjects);
     }
   } catch {
-    if (stillActive()) showError('The saved research data could not be loaded.');
+    if (stillActive()) {
+      byId('studyLoading').hidden = true;
+      showError('Could not load the data.');
+    }
   }
 }
 
@@ -430,6 +438,10 @@ window.addEventListener('hashchange', () => {
   if (currentPage !== page) openPage(page, { scroll: true });
 });
 byId('retry').addEventListener('click', () => openPage(currentPage));
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  byId('main-content').focus();
+});
 
 for (const id of ['subject', 'trial', 'window']) byId(id).addEventListener('change', loadSignal);
 for (const id of ['taskfilter', 'subfilter']) byId(id).addEventListener('change', () => {

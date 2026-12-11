@@ -86,12 +86,24 @@ async function startEngine() {
     const deadline = error.name === 'TimeoutError' || error.name === 'AbortError';
     throw startupError(deadline ? 'asset-timeout' : error.code === 'ENOSPC' ? 'storage' : 'assets', error);
   }
+  let loaded;
   try {
-    const loaded = await llama.loadModel({ modelPath: path });
-    const context = await loaded.createContext({ contextSize: 4096, sequences: 1, threads: 2 });
-    return { context, sequence: context.getSequence() };
+    // Hosted weights span the deployment bundle and temporary storage.
+    // Try direct file reads before mapping those files on a serverless instance.
+    const hosted = process.env.VERCEL === '1';
+    loaded = await llama.loadModel({ modelPath: path, useMmap: !hosted }).catch((error) => {
+      if (!hosted) throw error;
+      return llama.loadModel({ modelPath: path, useMmap: true });
+    });
   } catch (error) {
     throw startupError('model-load', error);
+  }
+  try {
+    const context = await loaded.createContext({ contextSize: { min: 2048, max: 4096 }, sequences: 1, threads: 2 });
+    return { context, sequence: context.getSequence() };
+  } catch (error) {
+    await loaded.dispose();
+    throw startupError('model-context', error);
   }
 }
 

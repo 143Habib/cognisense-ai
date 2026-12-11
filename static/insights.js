@@ -159,7 +159,7 @@ const insightWorkspace = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseReplay(); });
 
   function showContext() {
-    const text = mode === 'personal' ? 'Based on what you share. A wearable is not connected.' :
+    const text = mode === 'personal' ? 'Uses the details you share.' :
       report ? `Recorded MAUS participant ${report.participant} · Trial ${report.trial} · ${report.task}` :
         'Choose a recorded MAUS trial.';
     byId('insightContextText').textContent = text;
@@ -176,10 +176,7 @@ const insightWorkspace = (() => {
       greeting.className = 'insight-chat-empty';
       const title = document.createElement('strong');
       title.textContent = mode === 'personal' ? 'What’s on your mind?' : 'What would you like to know about this trial?';
-      const detail = document.createElement('p');
-      detail.textContent = mode === 'personal' ? 'কী নিয়ে চাপ লাগছে, কী কাজ বাকি, বা কোথা থেকে শুরু করবে—নিজের ভাষায় বলো।' :
-        'এটা MAUS-এর রেকর্ড করা গবেষণা ডেটা। চাইলে ফলটা নিয়ে বাংলাতেও কথা বলতে পারো।';
-      greeting.append(title, detail);
+      greeting.append(title);
       chat.append(greeting);
     }
     for (const turn of turns) {
@@ -219,7 +216,7 @@ const insightWorkspace = (() => {
     turns.push(message);
     renderChat();
     questionInput.value = '';
-    status.textContent = 'CogniSense is preparing a reply… The first answer can take longer.';
+    status.textContent = 'Preparing a reply…';
     setPending(true);
     try {
       const response = await fetch('/api/assistant', {
@@ -245,9 +242,9 @@ const insightWorkspace = (() => {
       renderChat();
       questionInput.value = question;
       const errors = {
-        BUSY: 'The AI service is busy. Your message is still here.',
+        BUSY: 'Chat is busy. Try again shortly.',
       };
-      status.textContent = errors[error.message] || 'The AI could not answer right now. Your message is still here. Try again.';
+      status.textContent = errors[error.message] || 'Chat is temporarily unavailable. Try again.';
 
     } finally {
       setPending(false);

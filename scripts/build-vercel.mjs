@@ -18,7 +18,7 @@ function numberOrNull(value) {
   return value == null || value === '' ? null : Number(value);
 }
 
-const [nasa, projection, predictions, modelComparison, features, quality, metricFields, evidence] = await Promise.all([
+const [nasa, projection, predictions, modelComparison, features, quality, metricFields, evidence, studies] = await Promise.all([
   readCsv('nasa_tlx_summary.csv'),
   readCsv('multimodal_pca.csv'),
   readCsv('multimodal_loso_predictions.csv'),
@@ -31,6 +31,7 @@ const [nasa, projection, predictions, modelComparison, features, quality, metric
   readCsv('signal_quality_by_trial.csv'),
   readJson('signal_studio_metrics.json'),
   readJson('research_evidence.json'),
+  readJson('study_summaries.json'),
 ]);
 
 const trialKey = ({ subject, trial }) => `${subject}/${trial}`;
@@ -58,6 +59,7 @@ const signalEvidence = {
 
 const endpoints = {
   'signal-evidence': signalEvidence,
+  'study-summaries': studies,
   summary: {
     hosted: true,
     raw_dataset_available: false,
@@ -87,6 +89,8 @@ const assets = [
   ['static/studio.css', 'static/studio.css'],
   ['static/insights.css', 'static/insights.css'],
   ['static/insights.js', 'static/insights.js'],
+  ['static/datasets.css', 'static/datasets.css'],
+  ['static/datasets.js', 'static/datasets.js'],
   ['static/cognisense-mark.svg', 'static/cognisense-mark.svg'],
   ['static/neural-brain.png', 'static/neural-brain.png'],
   ['static/plotly.min.js', 'static/plotly.min.js'],
